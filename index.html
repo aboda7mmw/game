@@ -22,6 +22,9 @@ button{background:#ffd45c;color:#241a05;box-shadow:0 4px 0 #a87c12}button:active
 .wrap .q{position:absolute;top:14px;right:14px;width:36px;height:36px;padding:0;border-radius:50%;background:#fff;color:#15121c;box-shadow:none;font:900 20px Tajawal}
 #info{display:none;position:fixed;inset:0;background:#000c;overflow:auto;padding:30px 16px;z-index:8}
 #info .box{max-width:420px;margin:auto}
+.bar{text-align:right;margin:10px 0;opacity:0;animation:in .4s forwards}.bar span{display:block;height:14px;border-radius:8px;animation:grow 1s both}
+.pop{animation:pop .6s both;font-size:21px}
+@keyframes in{to{opacity:1}}@keyframes grow{from{width:0}}@keyframes pop{from{transform:scale(.3);opacity:0}70%{transform:scale(1.08)}}
 </style></head><body><div id="toast"></div><div id="info"></div><main id="app">جاري التحميل</main>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -30,7 +33,7 @@ const CONFIG={apiKey:"AIzaSyB_m65VLgiHm82q6-4HhPzMJXsXgx0agI4",databaseURL:"http
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const norm=s=>String(s).trim().replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/^ال/,'');
 const G={top:['توب 10','🏆','#1d6f68'],sj:['سين جيم','❓','#8a3fb8'],hive:['خلية الحروف','🐝','#3630ad'],fast:['أسرع إجابة','⚡','#6130d0'],auc:['مزاد الكلمات','🔨','#9a5f1e'],about:['جاوب عنه','🪞','#b03060'],look:['دقق','🔍','#216a9e'],fib:['لفقها','🤥','#7a2e2e'],one:['كلمة وحدة','📝','#3f7f4d'],match:['طابق واختلف','🤝','#a34a86'],price:['خمن السعر','💰','#54701f']};
-const D={top:['خمّنوا القائمة وكل جواب صح بنقطة','2'],sj:['سؤال وجواب وصاحب الغرفة يحكم','2'],hive:['كل حرف له سؤال، وصّلوا دربكم أول','2'],fast:['4 خيارات والأسرع ياخذ أكثر','2'],auc:['زاود على خويك، وإذا قال رح عدّد','2'],about:['خمّنوا وش بيجاوب واحد منكم','3'],look:['ركّز 7 ثواني وبعدين جاوب','2'],fib:['ألّف كذبة يصدقونها واكشف كذبهم','3'],one:['لمّحوا بكلمة، والمكرر ينشال','2'],match:['مرة طابق ربعك ومرة خالفهم','2'],price:['الأقرب للسعر الصحيح يفوز','2']};
+const D={top:['خمّنوا القائمة وكل جواب صح بنقطة','2'],sj:['سؤال وجواب وصاحب الغرفة يحكم','2'],hive:['كل حرف له سؤال، وصّلوا دربكم أول','2'],fast:['4 خيارات والأسرع ياخذ أكثر','2'],auc:['زاود على خويك، وإذا قال رح عدّد','2'],about:['خمّنوا وش بيجاوب واحد منكم','3'],look:['ركّز 7 ثواني وبعدين جاوب','2'],fib:['ألّف كذبة يصدقونها واكشف كذبهم','3'],one:['لمّحوا بكلمة، والمكرر ينشال','2'],match:['مرة طابق ربعك ومرة خالفهم','2'],price:['اختاروا فئة، وكل ما قربت زادت نقاطك','2']};
 const I={
 top:['فيه قائمة من 10 أشياء مخفية. اكتبوا تخميناتكم، وكل عنصر صح ينكشف باسم صاحبه وله نقطة. تقدرون تلعبونها الكل مع بعض أو بالدور.','أكبر 10 دول مساحة. تكتب «روسيا» وتاخذ نقطة.'],
 sj:['يطلع سؤال، وكل واحد يكتب جوابه. صاحب الغرفة يشوف الأجوبة ويعطي نقطة للي جاوب صح بزر +1.','عاصمة كندا؟ الجواب: أوتاوا.'],
@@ -42,11 +45,36 @@ look:['يطلع لكم شكل 7 ثواني ويختفي، وبعدها سؤال 
 fib:['معلومة ناقصة. كل واحد يألف جواب كذب، وبعدين تصوتون على الصحيح. اللي يعرف الصح له نقطتين، وكل واحد تخدعه بنقطة. تحتاج 3 لاعبين.','الطائر اللي يقدر يطير للخلف هو؟ الجواب: الطنان.'],
 one:['واحد يخمّن وما يشوف الكلمة، والباقين يلمحون له بكلمة وحدة. الكلمات المتشابهة تنحذف. صاحب الغرفة يعطي النقاط إذا خمّن صح. تحتاج 3 لاعبين.','الكلمة «قهوة»، والتلميحات: دلة، هيل، فنجال.'],
 match:['إذا السؤال «طابق» تاخذ نقطة لو جوابك مثل جواب غيرك. وإذا «اختلف» تاخذ نقطة لو ما أحد كتب مثلك.','طابق: أكلة بالعيد.'],
-price:['كل واحد يخمن السعر بالريال، وصاحب الغرفة يكتب السعر الصحيح، والأقرب له نقطتين.','كيلو هيل، بكم؟']};
+price:['المضيف يختار الفئة وكل واحد يخمن السعر بالريال. بالضبط 6، قريب جداً (ريالين أو 5٪) 5، متوسط (لين 20٪) 3، بعيد 2، أبعد واحد 1، ولو وصلت الضعف أو النص 0. الأسعار تقريبية.','السعر 100 وكتبت 104، لك 5 نقاط.']};
 function info(k){const m=$('info');m.innerHTML=`<div class="box"><h2>${G[k][1]} ${G[k][0]}</h2><p>${I[k][0]}</p><p><b>مثال:</b> ${I[k][1]}</p>${btn('فهمت',"$('info').style.display='none'")}</div>`;m.style.display='block'}
+const P={'تموينات':'كيس رز 10 كيلو=80,كرتون مويه=15,لتر حليب طازج=6,طبق بيض 30=22,كيس سكر 5 كيلو=22',
+'أغراض':'آيفون أساسي جديد=3399,بلايستيشن 5=2300,سماعة ايربودز برو=949,مكيف سبليت 18 ألف=2200,شاشة 55 بوصة=1500',
+'ساعات':'ساعة كاسيو F-91W=80,ساعة أبل الأساسية=1600,ساعة تيسو PRX=1600,ساعة سيكو 5=1100,رولكس صبمارينر=40000',
+'عطور':'ديور سوفاج 100 مل=600,بلو دي شانيل 100 مل=650,فرزاتشي إيروس 100 مل=400,كريد أفينتوس 100 مل=1500,أكوا دي جيو 100 مل=500',
+'سيارات':'تويوتا كورولا XLI 2026=77050,تويوتا كامري E 2026=125350,تويوتا لاندكروزر 2026 (بداية السعر)=330000,تويوتا يارس Y 2026=65000,تويوتا كورولا كروس 2026=103845'};
+const cats=()=>{const m=$('info');m.innerHTML=`<div class="box"><h2>💰 اختر الفئة</h2>${Object.keys(P).map(c=>btn(c,`$('info').style.display='none';start('price','${c}')`)).join('')}${btn('إلغاء',"$('info').style.display='none'")}</div>`;m.style.display='block'};
+const lev=(a,b)=>{let r=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const n=[i];for(let j=1;j<=b.length;j++)n[j]=Math.min(n[j-1]+1,r[j]+1,r[j-1]+(a[i-1]!==b[j-1]));r=n}return r[b.length]};
+const words=s=>norm(s).split(/\s+/).map(w=>w.replace(/^ال/,'').replace(/ؤ/g,'و').replace(/ئ/g,'ي'));
+const near=(a,b)=>/\d/.test(a+b)?a===b:lev(a,b)<=(Math.max(a.length,b.length)<4?0:Math.max(a.length,b.length)<7?1:2);
+function find(v,list,found){
+ const w=words(v),j=w.join('');
+ if(['تويوتا','هيونداي','نيسان','فورد','لكزس'].includes(j))return -1;
+ const al=list.map(x=>x.split('/').map(words));
+ const ex=al.findIndex(a=>a.some(c=>c.join('')===j));if(ex>=0)return ex;
+ const hit=al.map((a,i)=>!found?.[i]&&a.some(c=>near(j,c.join(''))||w.every(q=>c.some(x=>near(q,x))))?i:-1).filter(i=>i>=0);
+ return hit.length===1?hit[0]:-1;
+}
+function priceView(d){
+ const a=d.ans||{},p=+d.a,max=Math.max(p,...Object.values(a).map(x=>+x.v));
+ const bar=(t,v,c,n)=>`<div class="bar" style="animation-delay:${n*.5}s"><div>${t}: <b>${(+v).toLocaleString('en')}</b></div><span style="width:${Math.max(3,v/max*100)}%;background:${c};animation-delay:${n*.5}s"></span></div>`;
+ const k=Object.keys(a).sort((x,y)=>Math.abs(a[x].v-p)-Math.abs(a[y].v-p));
+ return `<div class="box">${k.map((i,n)=>bar(nm(i)+' (+'+(d.pts?.[i]||0)+')',a[i].v,'#3d7eea',n)).join('')}<div class="pop" style="animation-delay:${k.length*.5+.3}s">${bar('💰 السعر الحقيقي',p,'#ffd45c',k.length)}</div></div>`;
+}
+function kick(i){if(confirm('تطرد '+R.p[i].n+'؟'))up({['p/'+i]:null,['banned/'+i]:1})}
+const tops=()=>{const m=$('info');m.innerHTML=`<div class="box"><h2>🏆 اختر القائمة</h2>${btn('إلغاء',"$('info').style.display='none'")}${B.top.map((t,i)=>btn((R.d?.g==='top'&&R.d.q===t.split('|')[0]?'✔️ ':'')+t.split('|')[0],`$('info').style.display='none';start('top',${i})`)).join('')}</div>`;m.style.display='block'};
 // السؤال|الجواب
 const B={
-top:['أكبر 10 دول مساحة|روسيا,كندا,امريكا,الصين,البرازيل,استراليا,الهند,الارجنتين,كازاخستان,الجزائر','أول 10 عناصر بالجدول الدوري|هيدروجين,هيليوم,ليثيوم,بيريليوم,بورون,كربون,نيتروجين,اكسجين,فلور,نيون','أول 10 سور بالمصحف|الفاتحة,البقرة,ال عمران,النساء,المائدة,الانعام,الاعراف,الانفال,التوبة,يونس','أول 10 أشهر هجرية|محرم,صفر,ربيع الاول,ربيع الاخر,جمادى الاولى,جمادى الاخرة,رجب,شعبان,رمضان,شوال','أول 10 أشهر ميلادية|يناير,فبراير,مارس,ابريل,مايو,يونيو,يوليو,اغسطس,سبتمبر,اكتوبر','أول 10 أعداد أولية|2,3,5,7,11,13,17,19,23,29'],
+top:['10 ألوان ثياب عند السعوديين|أبيض,بيج/سكري,رمادي,كحلي,أسود,بني,زيتي,سماوي,كريمي,عودي','10 أكلات سعودية مشهورة|كبسة,مندي,جريش,قرصان,مطازيز,سليق,مرقوق,مفطح,حنيني,مظبي','10 سيارات منتشرة بالسعودية|كامري,كورولا,لاند كروزر/جيب لاند,هايلكس,يارس,اكسنت,النترا,سوناتا,باترول,تورس','10 مدن سعودية مشهورة|الرياض,جدة,مكة,المدينة,الدمام,الطائف,أبها,تبوك,الخبر,بريدة','10 مشروبات بالكافيهات|سبانيش لاتيه,لاتيه,قهوة اليوم/قهوة مقطرة/V60,كابتشينو,أمريكانو,فلات وايت,موكا,ماتشا,كورتادو,اسبريسو','10 سور يحفظها الناس|الفاتحة,الإخلاص,الفلق,الناس,الكوثر,العصر,النصر,الكافرون,المسد,قريش','10 أنبياء ذكروا بالقرآن|محمد,موسى,عيسى,إبراهيم,نوح,يوسف,آدم,داود,سليمان,يونس','10 صحابة معروفين|أبو بكر/ابوبكر الصديق,عمر,عثمان,علي,خالد بن الوليد,بلال,حمزة,أبو هريرة,سعد بن أبي وقاص,الزبير','10 لاعبين كرة مشهورين|رونالدو/كريستيانو,ميسي,نيمار,مبابي,هالاند,محمد صلاح/صلاح,بنزيما,مارادونا,بيليه,رونالدينيو','10 أندية مشهورة|ريال مدريد,برشلونة,مانشستر يونايتد,مانشستر سيتي,ليفربول,بايرن ميونخ,باريس سان جيرمان,يوفنتوس,الهلال,النصر','10 دوريات مشهورة|الإنجليزي,الإسباني,الإيطالي,الألماني,الفرنسي,السعودي/روشن,البرتغالي,الهولندي,التركي,البرازيلي','10 ألعاب فيديو مشهورة|فيفا/FC,قراند/GTA,فورتنايت,كود/كول اوف ديوتي,ماينكرافت,ببجي,روبلوكس,فالورانت,ماريو,اوفرواتش','10 سيارات يتمنونها|رولز رويس,لامبورجيني,فيراري,بورش,جي كلاس,رنج روفر,بنتلي,بوغاتي,مكلارين,لاند كروزر','10 مطاعم وجبات سريعة بالسعودية|البيك,ماكدونالدز/ماك,كودو,الطازج,هرفي,كنتاكي,برجر كنج,ماما نورة,شاورمر,دومينوز','10 تطبيقات يومية|واتساب,سناب شات/سناب,تيك توك,يوتيوب,انستقرام,اكس/تويتر,قوقل,خرائط,تيليجرام,هنقرستيشن','10 أشياء بشنطة السيارة|استبنة/كفر احتياطي,عفريتة,اشتراك بطارية,طفاية,مويه,فرشة,مفتاح عجل,مثلث,مناديل,كورة','10 أشياء من البقالة|مويه,خبز,حليب,بيبسي,شيبس,عصير,بيض,لبن,شوكولاتة,آيسكريم','10 أشياء للبر|خيمة,حطب,فرشة,دلة,مويه,كشاف,منقل,بطانية,ولاعة,تمر','10 أكلات عشاء|شاورما,برجر,بيتزا,فول,تميس,كبدة,مطبق,بروست,فطاير,معصوب','10 قهوة ومشروبات شعبية|قهوة سعودية/قهوة عربية,شاي,كرك,شاي أخضر,شاي عدني,قهوة تركية,سوبيا,حليب بالزنجبيل/زنجبيل,كركديه,لبن','10 أسماء أولاد|محمد,عبدالله,عبدالرحمن,فهد,خالد,سعود,فيصل,تركي,سلطان,عبدالعزيز','10 أسماء بنات|نورة,سارة,ريم,فاطمة,لمى,الجوهرة,منيرة,لولوة,شهد,دانة','10 أشياء بالإجازة|سفر,نوم,استراحة,كشتة,ألعاب,سهر,زيارة الأهل,مطاعم,سينما,رياضة','10 أسباب للتأخر|نوم/راحت علي نومة,زحمة,منبه,حادث,سهر,خربت السيارة,فطور,مطر,ظرف عائلي,موعد','10 أشياء يخاف منها الناس|ظلام,موت,ثعبان,عنكبوت,مرتفعات,جن,بحر,كلاب,اختبار,أماكن ضيقة','10 أشياء للطالب|قلم,دفتر,كتاب,شنطة,مرسام/رصاص,ممحاة/مساحة,براية,مسطرة,آلة حاسبة,ألوان','10 أشياء بالاستراحة|تلفزيون,مكيف,بلوت/ورق,سوني/بلايستيشن,مسبح,ملعب,دلة,جلسة,ثلاجة,طاولة تنس','10 حلويات وشوكولاتات|كيت كات,سنيكرز,جالكسي,كندر,تويكس,مارس,فيريرو,باونتي,أوريو,كنافة','10 مشروبات غازية|بيبسي,كوكاكولا/كولا,سفن أب,ميرندا,حمضيات,ديو/ماونتن ديو,سبرايت,فانتا,كينزا,شاني','10 أجهزة بالبيوت|تلفزيون,ثلاجة,غسالة,مكيف,جوال,مايكرويف,مكنسة,مكواة,راوتر/مودم,سخان','10 سيارات مشهورة|تويوتا كورولا,تويوتا لاند كروزر/جيب لاند/لاند,تويوتا كامري,تويوتا هايلكس,هيونداي النترا,هيونداي سوناتا,نيسان باترول,فورد تورس,تويوتا يارس,لكزس ES','أكبر 10 دول مساحة|روسيا,كندا,امريكا,الصين,البرازيل,استراليا,الهند,الارجنتين,كازاخستان,الجزائر','أول 10 عناصر بالجدول الدوري|هيدروجين,هيليوم,ليثيوم,بيريليوم,بورون,كربون,نيتروجين,اكسجين,فلور,نيون','أول 10 سور بالمصحف|الفاتحة,البقرة,ال عمران,النساء,المائدة,الانعام,الاعراف,الانفال,التوبة,يونس','أول 10 أشهر هجرية|محرم,صفر,ربيع الاول,ربيع الاخر,جمادى الاولى,جمادى الاخرة,رجب,شعبان,رمضان,شوال','أول 10 أشهر ميلادية|يناير,فبراير,مارس,ابريل,مايو,يونيو,يوليو,اغسطس,سبتمبر,اكتوبر','أول 10 أعداد أولية|2,3,5,7,11,13,17,19,23,29'],
 sj:['عاصمة كندا؟|اوتاوا','كم عدد أركان الإسلام؟|5','أقرب كوكب للشمس؟|عطارد','عملة اليابان؟|الين','أسرع حيوان بري؟|الفهد','كم دقيقة في 3 ساعات؟|180'],
 fast:['عاصمة أستراليا؟|كانبرا,سيدني,ملبورن,بيرث','أكبر كوكب؟|المشتري,زحل,الأرض,نبتون','أطول سورة؟|البقرة,آل عمران,النساء,الأعراف','عاصمة تركيا؟|أنقرة,إسطنبول,إزمير,بورصة','كم ضلع للمسدس؟|6,5,7,8'],
 auc:['عددوا مدن','عددوا حيوانات','عددوا أكلات','عددوا ماركات سيارات','عددوا دول'],
@@ -59,7 +87,7 @@ price:['كيلو هيل','جزمة رياضية ماركة','آيفون جديد
 const H="أ:حيوان ملك الغابة=أسد|ب:نشوف فيه السمك والموج=بحر|ت:فاكهة من النخيل=تمر|ث:حيوان مكار=ثعلب|ج:سفينة الصحراء=جمل|ح:طائر يرمز للسلام=حمامة|خ:ثمرة خضراء تدخل السلطة=خيار|د:طبيب بالعامية=دكتور|ذ:معدن أصفر ثمين=ذهب|ر:عاصمة السعودية=الرياض|ز:حيوان رقبته طويلة=زرافة|س:يعيش في البحر ويؤكل=سمك|ش:تشرق كل صباح=الشمس|ص:طائر يصيد به العرب=صقر|ض:حيوان ينقنق=ضفدع|ط:تسافر بها في الجو=طيارة|ظ:عكس النور=ظلام|ع:ينتجه النحل=عسل|غ:طائر أسود=غراب|ف:أكبر حيوان بري=فيل|ق:ينير السماء ليلا=القمر|ك:لعبة أقدام مشهورة=كرة القدم|ل:نشربه أبيض=لبن|م:ينزل من السحاب=مطر|ن:حشرة تعطي العسل=نحلة".split('|').map(x=>x.split(/[:=]/));
 let db,room,R,off=0,shown='',me=localStorage.id||(localStorage.id=Math.random().toString(36).slice(2,9));
 const set=(p,v)=>db.ref('rooms/'+room+'/'+p).set(v),up=v=>db.ref('rooms/'+room).update(v);
-const ids=()=>Object.keys(R.p||{}).sort((a,b)=>R.p[a].t-R.p[b].t),nm=i=>esc(R.p[i]?.n),host=()=>R.host===me,now=()=>Date.now()+off;
+const ids=()=>Object.keys(R.p||{}).filter(i=>R.p[i].n).sort((a,b)=>R.p[a].t-R.p[b].t),nm=i=>esc(R.p[i]?.n),host=()=>R.host===me,now=()=>Date.now()+off;
 const btn=(t,f)=>`<button onclick="${f}">${t}</button>`,val=i=>$(i).value.trim();
 function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(t.h);t.h=setTimeout(()=>t.style.display='none',2500)}
 const add=(i,n)=>db.ref('rooms/'+room+'/p/'+i+'/s').transaction(s=>(s||0)+n);
@@ -71,24 +99,27 @@ async function join(make){
  if(!/^\d{5}$/.test(c))return toast('🔢 الكود 5 أرقام');
  const ref=db.ref('rooms/'+c),x=(await ref.get()).val();
  if(!make&&!x)return toast('🚪 ما فيه غرفة بهالكود');
+ if(x?.banned?.[me])return toast('🚫 انطردت من هالغرفة');
  if(make)await ref.set({host:me,o:{team:0,turn:0,sec:60,win:20}});
  room=c;localStorage.nm=n;
  await ref.child('p/'+me).update({n,t:x?.p?.[me]?.t||Date.now(),s:x?.p?.[me]?.s||0});
  ref.on('value',s=>{R=s.val();render()});
 }
 const timer=()=>+R.o.sec?now()+R.o.sec*1000:0;
-function start(g){
+function start(g,cat){
+ if(g==='price'&&!cat)return cats();
+ if(g==='top'&&cat===undefined)return tops();
  const p=ids();
  if((g==='fib'||g==='about')&&p.length<3)return toast('👥 هاللعبة تحتاج 3 لاعبين');
  if(p.length<2)return toast('👥 تحتاج لاعبين على الأقل');
- const n=(R.used?.[g]||0),x=B[g]?B[g][n%B[g].length].split('|'):[''];
+ const key=g==='price'?g+'_'+Object.keys(P).indexOf(cat):g,n=g==='top'?cat:(R.used?.[key]||0),list=g==='price'?P[cat].split(',').map(t=>t.replace('=','|')):B[g],x=list?list[n%list.length].split('|'):[''];
  const d={g,q:x[0],a:x[1]||'',end:timer(),turn:n%p.length};
  if(g==='look'){d.show=x[0];d.q=x[1];d.a=x[2];d.hide=now()+7000;d.end=d.hide+(R.o.sec||60)*1000}
  if(g==='fast')d.opts=x[1].split(',').sort(()=>Math.random()-.5),d.a=x[1].split(',')[0];
  if(g==='about'||g==='one')d.who=p[n%p.length];
  if(g==='hive')d.cells=Array(25).fill(0),d.end=0;
  if(g==='auc')d.bid=0;
- up({d,['used/'+g]:n+1});
+ up({d,['used/'+key]:n+1});
 }
 const late=()=>R.d.end&&now()>R.d.end;
 function send(v){
@@ -96,24 +127,28 @@ function send(v){
  v=String(v??val('in'));if(!v)return;
  const d=R.d;
  if(d.g==='top'){
-  const k=d.a.split(',').findIndex(x=>norm(x)===norm(v));$('in').value='';
+  set('d/sent/'+me,1);const k=find(v,d.a.split(','),d.f);$('in').value='';
   if(k<0||d.f?.[k])return toast('❌ غلط أو انقال');
   set('d/f/'+k,me);add(me,1);toast('✅ صح');if(+R.o.turn)next();return;
  }
- set('d/ans/'+me,{v,t:now()});
+ up({['d/ans/'+me]:{v,t:now()},['d/sent/'+me]:1});toast('✅ وصل جوابك');
 }
 const next=()=>up({'d/turn':R.d.turn+1,'d/end':timer()});
 function reveal(){
  const d=R.d,a=d.ans||{},k=Object.keys(a);
- if(d.g==='fib'&&!d.vote){const o=k.map(i=>({v:a[i].v,by:i})).concat({v:d.a,by:''}).sort(()=>Math.random()-.5);return up({'d/vote':o,'d/ans':null,'d/end':timer()})}
+ if(d.g==='fib'&&!d.vote){const o=k.map(i=>({v:a[i].v,by:i})).concat({v:d.a,by:''}).sort(()=>Math.random()-.5);return up({'d/vote':o,'d/ans':null,'d/sent':null,'d/end':timer()})}
  if(d.g==='fib')k.forEach(i=>{const o=d.vote[a[i].v];o.by?o.by!==i&&add(o.by,1):add(i,2)});
  if(d.g==='fast')k.filter(i=>a[i].v===d.a).sort((x,y)=>a[x].t-a[y].t).forEach((i,n)=>add(i,Math.max(3-n,1)));
  if(d.g==='match')k.forEach(i=>{const same=k.filter(j=>norm(a[j].v)===norm(a[i].v)).length;if(d.q.startsWith('طابق')?same>1:same===1)add(i,1)});
  if(d.g==='about'&&a[d.who])k.forEach(i=>i!==d.who&&norm(a[i].v)===norm(a[d.who].v)&&add(i,2));
- if(d.g==='price'){const p=+val('pr');if(!p)return toast('💰 اكتب السعر الصحيح');const diff=i=>Math.abs(a[i].v-p),m=Math.min(...k.map(diff));k.forEach(i=>diff(i)===m&&add(i,2));set('d/a',p)}
+ if(d.g==='price'){
+  const p=+val('pr')||+d.a,diff=i=>Math.abs(a[i].v-p),far=Math.max(...k.map(diff)),pts={};
+  k.forEach(i=>{const v=+a[i].v,r=diff(i)/p;pts[i]=v>=2*p||v<=p/2?0:v===p?6:diff(i)<=2||r<=.05?5:r<=.2?3:k.length>1&&diff(i)===far?1:2;add(i,pts[i])});
+  return up({'d/a':p,'d/pts':pts,'d/done':1});
+ }
  set('d/done',1);
 }
-function bid(){const v=+val('in');if(late())return toast('⏰ خلص الوقت');if(!(v>R.d.bid))return toast('🔨 لازم تزيد على '+R.d.bid);up({'d/bid':v,'d/by':me,'d/end':timer()})}
+function bid(){const v=+val('in');if(late())return toast('⏰ خلص الوقت');if(!(v>R.d.bid))return toast('🔨 لازم تزيد على '+R.d.bid);up({['d/sent/'+me]:1,'d/bid':v,'d/by':me,'d/end':timer()})}
 function judge(ok){const d=R.d;if(ok)add(d.by,Math.max(1,d.bid/10|0));set('d/done',1)}
 function edit(){const v={'d/q':val('eq')||R.d.q,'d/f':R.d.g==='top'&&val('ea')!==R.d.a?null:R.d.f||null};if($('ea'))v['d/a']=val('ea').replace(/،/g,',');up(v);toast('✏️ تعدّل')}
 function claim(t){const c=R.d.cells;c[R.d.sel]=t;up({'d/cells':c,'d/sel':null})}
@@ -133,7 +168,7 @@ function game(){
  if(d.g==='one')h+=me===d.who?'<p>أنت المخمّن</p>':`<h2>${esc(d.q)}</h2><p>لمّح بكلمة وحدة لـ ${nm(d.who)}</p>`;
  else h+=`<div class="box"><h2>${d.g==='about'?nm(d.who)+': ':''}${esc(d.q)}</h2></div>`;
  if(+R.o.turn&&!['fast','fib','match','price','about','one'].includes(d.g))h+=`<p>الدور على ${nm(cur)}</p>${host()?btn('الدور التالي','next()'):''}`;
- if(d.g==='top')return h+(mine&&!d.done?input('خمّن','send()'):'')+`<div class="box">${d.a.split(',').map((x,i)=>`<div>${i+1}. ${d.f?.[i]?esc(x)+' ✅ '+nm(d.f[i]):d.done?esc(x):'؟؟؟'}</div>`).join('')}</div>`;
+ if(d.g==='top')return h+(mine&&!d.done?input('خمّن','send()'):'')+`<div class="box">${d.a.split(',').map((x,i)=>`<div>${i+1}. ${d.f?.[i]?esc(x.split('/')[0])+' ✅ '+nm(d.f[i]):d.done?esc(x.split('/')[0]):'؟؟؟'}</div>`).join('')}</div>`;
  if(d.g==='auc')return h+`<h2>المزاد: ${d.bid} ${d.by?'عند '+nm(d.by):''}</h2>`+(d.done?'':d.prove?`<p>${nm(d.by)} يعدّد الحين</p>`+(host()?btn('✅ جابها','judge(1)')+btn('❌ ما جابها','judge(0)'):''):input('زاود',"bid()",1)+(d.by&&d.by!==me?btn('رح 👋',"up({'d/prove':1,'d/end':timer()})"):''));
  const solver=d.g==='one'&&me===d.who;
  if(!d.done&&!solver){
@@ -142,12 +177,13 @@ function game(){
   else if(d.g==='fast')h+=d.opts.map((o,i)=>btn(esc(o),`send(R.d.opts[${i}])`)).join('');
   else if(mine||['fib','match','price','about','one'].includes(d.g))h+=input(d.g==='fib'?'ألّف جواب كذب يقنعهم':'جوابك','send()',d.g==='price');
  }
+ if(d.g==='price'&&d.done)return h+priceView(d);
  if(d.done||(host()&&['sj','look'].includes(d.g))||solver){
   let list=Object.keys(a).map(i=>[i,d.vote?d.vote[a[i].v].v:a[i].v]);
   if(solver)list=list.filter(([i,v])=>list.filter(x=>norm(x[1])===norm(v)).length<2);
   if(!solver||d.done)h+=`<div class="box">${list.map(([i,v])=>`<div>${solver?'':nm(i)+': '}${esc(v)}</div>`).join('')||'ما فيه إجابات'}${d.a&&!solver?`<h2>الجواب: ${esc(d.a)}</h2>`:''}</div>`;
  }
- if(host()&&!d.done&&d.g!=='auc')h+=(d.g==='price'?'<input id="pr" inputmode="numeric" placeholder="السعر الصحيح بالريال (أنت تحدده)">':'')+btn(d.g==='fib'&&!d.vote?'ابدأ التصويت':'اكشف','reveal()');
+ if(host()&&!d.done&&d.g!=='auc')h+=(d.g==='price'?'<input id="pr" inputmode="numeric" placeholder="عدّل السعر الصحيح (اختياري)">':'')+btn(d.g==='fib'&&!d.vote?'ابدأ التصويت':'اكشف','reveal()');
  return h;
 }
 function controls(){
@@ -165,10 +201,11 @@ function scores(){
  let h=win.length?`<h1>🏆 فاز ${win.join(' و ')}</h1>`:'';
  h+='<div class="box">';
  if(teams)h+=`<h2>🔴 ${sum(1)} - ${sum(2)} 🔵</h2>${btn('بدّل فريقي',`set('p/${me}/tm',${3-team(me)})`)}`;
- return h+ids().map(i=>`<div class="row"><span style="flex:1">${teams?['🔴','🔵'][team(i)-1]:''} ${nm(i)}: ${R.p[i].s||0}</span>${host()?`<button style="width:52px" onclick="add('${i}',1)">+1</button><button style="width:52px" onclick="add('${i}',-1)">−1</button>`:''}</div>`).join('')+'</div>';
+ return h+ids().map(i=>`<div class="row"><span style="flex:1">${teams?['🔴','🔵'][team(i)-1]:''} ${nm(i)}: ${R.p[i].s||0} ${R.d?.sent?.[i]&&!R.d.done?'✅':''}</span>${host()&&i!==me?`<button style="width:52px;background:#e84a5f" aria-label="طرد" onclick="kick('${i}')">✖</button>`:''}${host()?`<button style="width:52px" onclick="add('${i}',1)">+1</button><button style="width:52px" onclick="add('${i}',-1)">−1</button>`:''}</div>`).join('')+'</div>';
 }
 function render(){
  if(!R)return;
+ if(!R.p?.[me]?.n){db.ref('rooms/'+room).off();R=null;shown='';home();return toast('🚫 طلعت من الغرفة');}
  const h=`<p>غرفتك <b>${room}</b></p>`+(R.d?game():'<h2>اختاروا لعبة</h2>')+scores()+(host()?controls():'');
  if(h===shown)return;
  const keep=[...document.querySelectorAll('input[id]')].map(e=>[e.id,e.value,e.defaultValue]),f=document.activeElement?.id;
