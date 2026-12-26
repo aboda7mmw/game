@@ -25,6 +25,7 @@ button{background:#ffd45c;color:#241a05;box-shadow:0 4px 0 #a87c12}button:active
 .bar{text-align:right;margin:10px 0;opacity:0;animation:in .4s forwards}.bar span{display:block;height:14px;border-radius:8px;animation:grow 1s both}
 .pop{animation:pop .6s both;font-size:21px}
 @keyframes in{to{opacity:1}}@keyframes grow{from{width:0}}@keyframes pop{from{transform:scale(.3);opacity:0}70%{transform:scale(1.08)}}
+.art{display:inline-block;width:1.3em;height:1.3em;vertical-align:middle}.art>*{width:100%;height:100%;object-fit:contain}
 </style></head><body><div id="toast"></div><div id="info"></div><main id="app">جاري التحميل</main>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -200,7 +201,7 @@ function scores(){
 function render(){
  if(!R)return;
  if(!R.p?.[me]?.n){db.ref('rooms/'+room).off();R=null;shown='';home();return toast('🚫 طلعت من الغرفة');}
- const h=`<p>غرفتك <b>${room}</b></p>`+(R.d?game():lobby())+scores()+(host()?controls():'');
+ const h=`<p>غرفتك <b>${room}</b></p>${btn('🔗 انسخ رابط الدعوة','copy()')}`+(R.d?game():lobby())+scores()+(host()?controls():'');
  if(h===shown)return;
  const keep=[...document.querySelectorAll('input[id]')].map(e=>[e.id,e.value,e.defaultValue]),f=document.activeElement?.id;
  $('app').innerHTML=shown=h;
@@ -253,5 +254,25 @@ function controls(){
  if(d.g!=='money')h+=btn(d.g==='top'?'قائمة ثانية':d.g==='price'?'سلعة أو فئة ثانية':'السؤال التالي',`start('${d.g}')`)+btn('تصفير النقاط',"ids().forEach(i=>set('p/'+i+'/s',0))");
  return h+btn('غيّر اللعبة','change()')+'</div>';
 }
-firebase.initializeApp(CONFIG);db=firebase.database();db.ref('.info/serverTimeOffset').on('value',s=>off=s.val()||0);home();
+const S=b=>`<svg viewBox="0 0 64 64" stroke="#1b1424" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${b}</svg>`;
+const T=(x,y,t,z=26,c='#1b1424')=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="${z}" font-family="Lalezar,sans-serif" fill="${c}" stroke="none">${t}</text>`;
+const coin=(x,y)=>`<circle cx="${x}" cy="${y}" r="11" fill="#ffd45c"/>`;
+const A={
+money:`<rect x="6" y="20" width="44" height="26" rx="4" fill="#5fd08a"/><circle cx="28" cy="33" r="7" fill="#d8ffe6"/>${coin(48,44)}${coin(50,18)}`,
+top:`<path d="M20 8h24v16a12 12 0 01-24 0z" fill="#ffd45c"/><path d="M20 12H9q0 14 13 15M44 12h11q0 14-13 15" fill="none"/><path d="M28 36h8v10h-8zM18 46h28v10H18z" fill="#f2a93b"/>${T(32,25,'10',16)}`,
+sj:`<path d="M6 10h52v34H30L16 56V44H6z" fill="#fff"/>${T(32,38,'؟',34,'#8a3fb8')}`,
+hive:`<path d="M20 6l13 7v15l-13 7-13-7V13z" fill="#e84a5f"/><path d="M45 6l13 7v15l-13 7-13-7V13z" fill="#fff7e8"/><path d="M32 29l13 7v15l-13 7-13-7V36z" fill="#3d9eea"/>`,
+fast:`<ellipse cx="32" cy="48" rx="24" ry="10" fill="#555"/><path d="M14 45a18 18 0 0136 0z" fill="#ff5c9a"/><path d="M36 3L22 24h9l-4 15 17-23h-10z" fill="#ffd45c"/>`,
+auc:`<g transform="rotate(-35 32 26)"><rect x="14" y="10" width="34" height="18" rx="4" fill="#d9964a"/><rect x="28" y="28" width="7" height="28" fill="#f2c88a"/></g><rect x="32" y="50" width="28" height="9" rx="3" fill="#8a5a2a"/>`,
+about:`<ellipse cx="32" cy="27" rx="21" ry="23" fill="#ffd45c"/><ellipse cx="32" cy="27" rx="15" ry="17" fill="#bfe8ff"/><path d="M28 50h8v11h-8z" fill="#f2a93b"/>${T(32,37,'؟',28)}`,
+look:`<circle cx="26" cy="26" r="19" fill="#bfe8ff"/><path d="M40 40l17 17" stroke-width="9"/><circle cx="26" cy="26" r="6" fill="#1b1424"/>`,
+fib:`<path d="M8 10q24-10 48 0v24Q50 56 32 58 14 56 8 34z" fill="#fff"/><path d="M17 24h9M38 24h9M22 42q10 8 22-4" fill="none"/>`,
+one:`<path d="M10 8h44v34L40 56H10z" fill="#ffe98a"/><path d="M40 56V42h14" fill="#e8c85a"/><path d="M19 22h26M19 32h18" fill="none"/>`,
+match:`<circle cx="24" cy="32" r="19" fill="#ff8ab3" fill-opacity=".9"/><circle cx="40" cy="32" r="19" fill="#7ac8ff" fill-opacity=".8"/>`,
+price:`<path d="M6 8h27l26 26-25 25L6 33z" fill="#a8e06a"/><circle cx="18" cy="20" r="5" fill="#fff"/>${T(34,44,'؟',28)}`};
+for(const k in G)G[k][1]=`<span class="art">${S(A[k])}<img src="${k}.png" alt="" onload="this.previousElementSibling.remove()" onerror="this.remove()"></span>`;
+const link=()=>location.origin+location.pathname+'?room='+room;
+function copy(){navigator.clipboard.writeText(link()).then(()=>toast('🔗 انتسخ الرابط'),()=>prompt('انسخ الرابط',link()))}
+function invite(c){$('app').innerHTML=`<h1>دعوة للعب</h1><div class="box"><input id="n" maxlength="15" placeholder="حط اسمك" value="${esc(localStorage.nm||'')}"><input id="c" type="hidden" value="${c}">${btn('ادخل الغرفة '+c,'join()')}</div>${btn('الرئيسية','home()')}`;if(localStorage.nm)join()}
+firebase.initializeApp(CONFIG);db=firebase.database();db.ref('.info/serverTimeOffset').on('value',s=>off=s.val()||0);const inv=new URLSearchParams(location.search).get('room');/^\d{5}$/.test(inv)?invite(inv):home();
 </script></body></html>
