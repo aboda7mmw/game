@@ -32,20 +32,30 @@ button{background:#ffd45c;color:#241a05;box-shadow:0 4px 0 #a87c12}button:active
 .hd{display:flex;justify-content:space-between;align-items:center}
 .ctl{background:#1f1b29;border:1px solid #fff2;border-radius:14px;padding:10px;margin:10px 0;font-size:15px}.ctl summary{font-weight:800}
 .ctl button{background:#332c47;color:#fff;box-shadow:none}
+:root{color-scheme:dark}
+body{background:radial-gradient(circle at 20% 0,#4b2a86,transparent 55%),radial-gradient(circle at 90% 30%,#0e6f68,transparent 50%),#120f22;background-attachment:fixed;min-height:100vh}
+h1{font-size:40px;text-shadow:0 4px 0 #0006}
+.box{background:#ffffff12;border:1px solid #ffffff26;backdrop-filter:blur(8px);box-shadow:0 10px 24px #0005}
+button{background:linear-gradient(#ffe27a,#f7b733);border-radius:16px}
+input,select{background:#fff;color:#1b1430;border:2px solid #ffffff40}
+.hd{background:#0005;border-radius:16px;padding:6px 12px}
+.teams{display:flex;gap:8px}.tm{flex:1;border-radius:16px;padding:8px}.tm b,.tm small{display:block}.tm small{font-size:12px}
+.t1{background:linear-gradient(#e63950,#8f1023)}.t2{background:linear-gradient(#2f7be8,#10357f)}
+.board{width:100%;border-radius:24px;box-shadow:0 14px 30px #000a;margin:10px 0;touch-action:manipulation}.board g{cursor:pointer}
 </style></head><body><div id="toast"></div><div id="info"></div><main id="app">جاري التحميل</main>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
 const CONFIG={apiKey:"AIzaSyB_m65VLgiHm82q6-4HhPzMJXsXgx0agI4",databaseURL:"https://game-e59fa-default-rtdb.europe-west1.firebasedatabase.app",projectId:"game-e59fa"};
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const norm=s=>String(s).trim().replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/^ال/,'');
+const norm=s=>String(s).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).trim().replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/^ال/,'');
 const G={money:['وزع فلوسك','💸','#146b4a'],top:['توب 10','🏆','#1d6f68'],sj:['سين جيم','❓','#8a3fb8'],hive:['خلية الحروف','🐝','#3630ad'],fast:['أسرع إجابة','⚡','#6130d0'],auc:['مزاد الكلمات','🔨','#9a5f1e'],about:['جاوب عنه','🪞','#b03060'],look:['دقق','🔍','#216a9e'],fib:['لفقها','🤥','#7a2e2e'],one:['كلمة وحدة','📝','#3f7f4d'],match:['طابق واختلف','🤝','#a34a86'],price:['خمن السعر','💰','#54701f']};
 const D={money:['وزّع فلوسك على الخيارات، والأغنى يفوز','2'],top:['خمّنوا القائمة وكل جواب صح بنقطة','2'],sj:['سؤال وجواب وصاحب الغرفة يحكم','2'],hive:['كل حرف له سؤال، وصّلوا دربكم أول','2'],fast:['4 خيارات والأسرع ياخذ أكثر','2'],auc:['زاود على خويك، وإذا قال رح عدّد','2'],about:['خمّنوا وش بيجاوب واحد منكم','3'],look:['ركّز 7 ثواني وبعدين جاوب','2'],fib:['ألّف كذبة يصدقونها واكشف كذبهم','3'],one:['لمّحوا بكلمة، والمكرر ينشال','2'],match:['مرة طابق ربعك ومرة خالفهم','2'],price:['اختاروا فئة، وكل ما قربت زادت نقاطك','2']};
 const I={
 money:['كل واحد يبدأ بمبلغ يحدده المضيف. في كل سؤال وزّع فلوسك كلها على خيار أو أكثر. يبقى لك بس اللي على الجواب الصح. اللي ما يثبّت قبل الكشف يخسر فلوسه، وأغنى واحد بالآخر يفوز.','معك 50 ألف: تحط 30 على كانبرا و20 على سيدني. يبقى لك 30 ألف.'],
 top:['فيه قائمة من 10 أشياء مخفية. اكتبوا تخميناتكم، وكل عنصر صح ينكشف باسم صاحبه وله نقطة. تقدرون تلعبونها الكل مع بعض أو بالدور.','أكبر 10 دول مساحة. تكتب «روسيا» وتاخذ نقطة.'],
 sj:['يطلع سؤال، وكل واحد يكتب جوابه. بعد الكشف تنحسب نقطة لكل جواب صح تلقائياً.','عاصمة كندا؟ الجواب: أوتاوا.'],
-hive:['فريقين، واللي عليه الدور يختار حرف. الكل يقدر يكتب الجواب، وأول جواب صح ياخذ الخلية لفريقه ويختار الحرف اللي بعده. الأحمر يوصل من فوق لتحت، والأزرق من اليسار لليمين.','حرف التاء: فاكهة من النخيل؟ الجواب: تمر.'],
+hive:['اللي عليه الدور يختار حرف ويجاوب أول. إذا غلط ينتقل للفريق الثاني، ثم لفريقه، وبعدها يصير مفتوح للكل. بدون نقاط، والفوز بإكمال الخط. الأحمر يوصل من فوق لتحت، والأزرق من اليسار لليمين.','حرف التاء: فاكهة من النخيل؟ الجواب: تمر.'],
 fast:['سؤال و4 خيارات. بعد الكشف أسرع جواب صح ياخذ 3 نقاط، والثاني 2، والباقين الصح 1.','أكبر كوكب؟ المشتري، زحل، الأرض، نبتون.'],
 auc:['يطلع موضوع، وتزاودون على عدد الأشياء اللي تقدرون تعددونها. إذا واحد قال «رح»، صاحب المزاد يعدّد، وصاحب الغرفة يحكم. كل 10 بنقطة، وأقل فوز نقطة.','عددوا مدن: زاودت 20 وجبتها، لك نقطتين.'],
 about:['السؤال عن واحد منكم. هو يكتب جوابه، والباقين يخمنون وش كتب، واللي يطابقه ياخذ نقطتين. تحتاج 3 لاعبين.','سعد: وش أكلته المفضلة؟'],
@@ -101,7 +111,7 @@ function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';cle
 const add=(i,n)=>db.ref('rooms/'+room+'/p/'+i+'/s').transaction(s=>(s||0)+n);
 const sel=(k,l,o)=>`<label>${l}<select onchange="set('o/${k}',this.value)">${o.map(([v,t])=>`<option value="${v}" ${R.o?.[k]==v?'selected':''}>${t}</option>`).join('')}</select></label>`;
 async function join(make){
- const n=val('n'),c=make?String(10000+Math.random()*90000|0):val('c');
+ const n=val('n'),c=make?String(10000+Math.random()*90000|0):num(val('c'));
  if(!n)return toast('✋ حط اسمك أول');
  if(!/^\d{5}$/.test(c))return toast('🔢 الكود 5 أرقام');
  const ref=db.ref('rooms/'+c),x=(await ref.get()).val();
@@ -133,6 +143,7 @@ function send(v){
  if(late())return toast('⏰ خلص الوقت');
  v=String(v??val('in'));if(!v)return;
  const d=R.d;
+ if(d.g==='price'){v=num(v);if(!(+v>0))return toast('🔢 اكتب رقم')}
  if(d.g==='top'){
   set('d/sent/'+me,1);const k=find(v,d.a.split(','),d.f);$('in').value='';
   if(k<0||d.f?.[k])return toast('❌ غلط أو انقال');
@@ -141,7 +152,9 @@ function send(v){
  up({['d/ans/'+me]:{v,t:now()},['d/sent/'+me]:1});toast('✅ وصل جوابك');
 }
 const next=()=>up({'d/turn':R.d.turn+1,'d/end':timer()});
-function reveal(){
+let busy=false;
+function reveal(){if(busy||R.d.done)return;busy=true;try{doReveal()}finally{busy=false}}
+function doReveal(){
  const d=R.d,a=d.ans||{},k=Object.keys(a);
  if(d.g==='fib'&&!d.vote){const o=k.map(i=>({v:a[i].v,by:i})).concat({v:d.a,by:''}).sort(()=>Math.random()-.5);return up({'d/vote':o,'d/ans':null,'d/sent':null,'d/end':timer()})}
  if(d.g==='fib')k.forEach(i=>{const o=d.vote[a[i].v];o.by?o.by!==i&&add(o.by,1):add(i,2)});
@@ -149,14 +162,14 @@ function reveal(){
  if(d.g==='match')k.forEach(i=>{const same=k.filter(j=>norm(a[j].v)===norm(a[i].v)).length;if(d.q.startsWith('طابق')?same>1:same===1)add(i,1)});
  if(d.g==='about'&&a[d.who])k.forEach(i=>i!==d.who&&norm(a[i].v)===norm(a[d.who].v)&&add(i,2));
  if(d.g==='price'){
-  const p=+val('pr')||+d.a,diff=i=>Math.abs(a[i].v-p),far=Math.max(...k.map(diff)),pts={};
+  const p=+d.a,diff=i=>Math.abs(a[i].v-p),far=Math.max(...k.map(diff)),pts={};
   k.forEach(i=>{const v=+a[i].v,r=diff(i)/p;pts[i]=v>=2*p||v<=p/2?0:v===p?6:diff(i)<=2||r<=.05?5:r<=.2?3:k.length>1&&diff(i)===far?1:2;add(i,pts[i])});
   return up({'d/a':p,'d/pts':pts,'d/done':1});
  }
  if(d.g==='sj'||d.g==='look')k.forEach(i=>{if(right(a[i].v,d.a))add(i,1)});
- set('d/done',1);
+ R.d.done=1;set('d/done',1);
 }
-function bid(){const v=+val('in');if(late())return toast('⏰ خلص الوقت');if(!(v>R.d.bid))return toast('🔨 لازم تزيد على '+R.d.bid);up({['d/sent/'+me]:1,'d/bid':v,'d/by':me,'d/end':timer()})}
+function bid(){const v=+num(val('in'));if(late())return toast('⏰ خلص الوقت');if(!(v>R.d.bid))return toast('🔨 لازم تزيد على '+R.d.bid);up({['d/sent/'+me]:1,'d/bid':v,'d/by':me,'d/end':timer()})}
 function judge(ok){const d=R.d;if(ok)add(d.by,Math.max(1,d.bid/10|0));set('d/done',1)}
 function edit(){up({'d/q':val('eq')||R.d.q});toast('✏️ تعدّل')}
 function claim(t){const c=R.d.cells;c[R.d.sel]=t;up({'d/cells':c,'d/sel':null})}
@@ -175,7 +188,7 @@ function game(){
  if(d.g==='auc')return h+`<h2>المزاد: ${d.bid} ${d.by?'عند '+nm(d.by):''}</h2>`+(d.done?'':d.prove?`<p>${nm(d.by)} يعدّد الحين</p>`+(host()?btn('✅ جابها','judge(1)')+btn('❌ ما جابها','judge(0)'):''):input('زاود',"bid()",1)+(d.by&&d.by!==me?btn('رح 👋',"up({'d/prove':1,'d/end':timer()})"):''));
  const solver=d.g==='one'&&me===d.who;
  if(!d.done&&!solver){
-  if(a[me])h+='<p>وصلت إجابتك ✔️</p>';
+  if(a[me])h+=`<p>وصلت إجابتك ✔️</p>${btn('✏️ عدّل جوابي','unsend()')}`;
   else if(d.vote)h+=d.vote.map((o,i)=>o.by===me?'':btn(esc(o.v),`send(${i})`)).join('');
   else if(d.g==='fast')h+=d.opts.map((o,i)=>btn(esc(o),`send(R.d.opts[${i}])`)).join('');
   else if(mine||['fib','match','price','about','one'].includes(d.g))h+=input(d.g==='fib'?'ألّف جواب كذب يقنعهم':'جوابك','send()',d.g==='price');
@@ -183,10 +196,11 @@ function game(){
  if(d.g==='price'&&d.done)return h+priceView(d);
  if(d.done||solver){
   let list=Object.keys(a).map(i=>[i,d.vote?d.vote[a[i].v].v:a[i].v]);
+  if(solver&&!d.done&&!late()&&!p.every(i=>i===me||a[i]))list=[];
   if(solver)list=list.filter(([i,v])=>list.filter(x=>norm(x[1])===norm(v)).length<2);
   if(!solver||d.done)h+=`<div class="box">${list.map(([i,v])=>`<div>${solver?'':nm(i)+': '}${esc(v)}</div>`).join('')||'ما فيه إجابات'}${d.a&&!solver?`<h2>الجواب: ${esc(d.a)}</h2>`:''}</div>`;
  }
- if(host()&&!d.done&&d.g!=='auc')h+=(d.g==='price'?'<input id="pr" inputmode="numeric" placeholder="عدّل السعر الصحيح (اختياري)">':'')+btn(d.g==='fib'&&!d.vote?'ابدأ التصويت':'اكشف','reveal()');
+ if(host()&&!d.done&&d.g!=='auc')h+=btn(d.g==='fib'&&!d.vote?'ابدأ التصويت':'اكشف','reveal()');
  return h;
 }
 function scores(){
@@ -194,10 +208,11 @@ function scores(){
  const sum=t=>ids().filter(i=>team(i)===t).reduce((s,i)=>s+(R.p[i].s||0),0);
  const win=teams?[1,2].filter(t=>sum(t)>=R.o.win).map(t=>t===1?'الفريق الأحمر':'الفريق الأزرق'):ids().filter(i=>R.p[i].s>=R.o.win).map(nm);
  if(R.d?.g==='money'||R.sel==='money')win.length=0;
+ const hive=R.d?.g==='hive';if(hive)win.length=0;
  let h=win.length?`<h1>🏆 فاز ${win.join(' و ')}</h1>`:'';
  h+='<div class="box">';
- if(teams)h+=`<h2>🔴 ${sum(1)} - ${sum(2)} 🔵</h2>${btn('بدّل فريقي',`set('p/${me}/tm',${3-team(me)})`)}`;
- return h+ids().map(i=>`<div class="row"><span style="flex:1">${teams?['🔴','🔵'][team(i)-1]:''} ${nm(i)}: ${R.d?.g==='money'?fmt(bal(i)):R.p[i].s||0} ${R.d?.sent?.[i]&&!R.d.done?'✅':''}</span>${host()&&i!==me?`<button class="mini" style="background:#e84a5f;color:#fff" aria-label="طرد" onclick="kick('${i}')">✖</button>`:''}${host()?`<button class="mini" onclick="add('${i}',1)">+1</button><button class="mini" onclick="add('${i}',-1)">−1</button>`:''}</div>`).join('')+'</div>';
+ if(teams&&!hive)h+=`<h2>🔴 ${sum(1)} - ${sum(2)} 🔵</h2>${btn('بدّل فريقي',`set('p/${me}/tm',${3-team(me)})`)}`;
+ return h+ids().map(i=>`<div class="row"><span style="flex:1">${teams?['🔴','🔵'][team(i)-1]:''} ${nm(i)}: ${hive?'':R.d?.g==='money'?fmt(bal(i)):R.p[i].s||0} ${R.d?.sent?.[i]&&!R.d.done?'✅':''}</span>${host()&&i!==me?`<button class="mini" style="background:#e84a5f;color:#fff" aria-label="طرد" onclick="kick('${i}')">✖</button>`:''}${host()&&!hive?`<button class="mini" onclick="add('${i}',1)">+1</button><button class="mini" onclick="add('${i}',-1)">−1</button>`:''}</div>`).join('')+'</div>';
 }
 function render(){
  if(!R)return;
@@ -212,9 +227,9 @@ function render(){
   keep.forEach(([i,v,was])=>{if($(i)&&v!==was&&$(i).defaultValue===was)$(i).value=v});
  }
  if(f&&$(f)&&document.activeElement?.id!==f)$(f).focus({preventScroll:true});
- scrollTo(0,y);left();
+ scrollTo(0,y);left();auto();
 }
-setInterval(()=>{if(!R?.d)return;if(R.d.g==='look')render();const t=$('t');if(t)t.textContent=Math.max(0,Math.ceil((R.d.end-now())/1000))},500);
+setInterval(()=>{if(!R?.d)return;auto();if(R.d.g==='look')render();const t=$('t');if(t)t.textContent=Math.max(0,Math.ceil((R.d.end-now())/1000))},500);
 // الصحيح أول
 const Q=['عاصمة أستراليا؟|كانبرا,سيدني,ملبورن,بيرث,بريزبن,أديلايد','كم عظمة في جسم الإنسان البالغ؟|206,208,201,212,196,300','أكبر صحراء في العالم؟|القطبية الجنوبية,الصحراء الكبرى,صحراء العرب,جوبي,القطبية الشمالية,كالاهاري','أشد كواكب المجموعة الشمسية حرارة؟|الزهرة,عطارد,المريخ,المشتري,زحل,نبتون','أي سورة وردت فيها البسملة مرتين؟|النمل,التوبة,البقرة,هود,النحل,الإسراء','آية الدين في أي سورة؟|البقرة,النساء,المائدة,آل عمران,الأنعام,النور','في أي سنة هجرية كان فتح مكة؟|8,6,7,9,10,5','من فاز بأول كأس عالم؟|الأوروغواي,البرازيل,إيطاليا,الأرجنتين,ألمانيا,إنجلترا','أي دولة فيها أكبر عدد من الأهرامات؟|السودان,مصر,المكسيك,غواتيمالا,العراق,بيرو','أصغر دولة عربية مساحة؟|البحرين,قطر,لبنان,الكويت,جزر القمر,فلسطين','وش العنصر اللي رمزه K؟|البوتاسيوم,الكالسيوم,الكربون,الكريبتون,الكوبالت,الكلور','أسرع طائر وقت الانقضاض؟|الشاهين,العقاب الذهبي,الصقر الحر,السمامة,النسر,الحدأة','أطول سلسلة جبال على اليابسة؟|الأنديز,الهيمالايا,الروكي,الألب,الأورال,أطلس','كم قلب للأخطبوط؟|3,1,2,4,8,5','أي دولة فيها أكثر مناطق زمنية مع أقاليمها؟|فرنسا,روسيا,أمريكا,الصين,كندا,بريطانيا','أكثر غاز في الغلاف الجوي؟|النيتروجين,الأكسجين,ثاني أكسيد الكربون,الأرجون,الهيدروجين,الهيليوم','من الملقب بأمين الأمة؟|أبو عبيدة بن الجراح,أبو بكر الصديق,عثمان بن عفان,الزبير بن العوام,سعد بن أبي وقاص,طلحة بن عبيد الله','أي بحر ما له سواحل؟|سارجاسو,الميت,قزوين,الأحمر,العرب,البلطيق'];
 const mix=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
@@ -222,7 +237,7 @@ function question(order,i,n,opts){const[q,l]=Q[order[i]].split('|'),o=l.split(',
 function startMoney(){const cash=+R.o.cash||50000,n=+R.o.count||10,v={d:{...question(Array.from({length:n},()=>fresh('money',Q.length)),0,n,+R.o.opts||4),cash}};ids().forEach(i=>v['p/'+i+'/m']=cash);up(v)}
 function nextQ(){const d=R.d;up({d:{...question(d.order,d.i+1,d.n,d.opts),cash:d.cash}})}
 const bal=i=>R.p[i].m??R.d.cash,fmt=n=>(+n).toLocaleString('en');
-const bets=()=>R.d.o.map((_,j)=>+($(`m${R.d.i}_${j}`)?.value)||0);
+const bets=()=>R.d.o.map((_,j)=>+num($(`m${R.d.i}_${j}`)?.value||0)||0);
 function left(){const e=$('left');if(e)e.textContent=fmt(bal(me)-bets().reduce((a,b)=>a+b,0))}
 function all(j){R.d.o.forEach((_,k)=>$(`m${R.d.i}_${k}`).value=k===j?bal(me):'');left()}
 function lock(){const v=bets();if(late())return toast('⏰ خلص الوقت');if(v.some(x=>x<0||x%1)||v.reduce((a,b)=>a+b,0)!==bal(me))return toast('💸 لازم توزع فلوسك كلها بالضبط');up({['d/ans/'+me]:{v},['d/sent/'+me]:1});toast('✅ انحفظ توزيعك')}
@@ -231,7 +246,7 @@ function moneyView(){
  const d=R.d,mine=d.ans?.[me],has=bal(me);
  let h=`<h2>💸 وزع فلوسك ${d.i+1}/${d.n}</h2>${d.end&&!d.done?'<div id="t"></div>':''}<div class="qc"><h2>${esc(d.q)}</h2></div>`;
  if(!d.done&&!mine&&has>0)h+=`<p>معك <b>${fmt(has)}</b>، الباقي <b id="left">${fmt(has)}</b></p>`+d.o.map((o,j)=>`<div class="box"><div class="row"><span style="flex:1">${esc(o)}</span><button style="width:70px" onclick="all(${j})">الكل</button></div><input id="m${d.i}_${j}" inputmode="numeric" placeholder="0" oninput="left()"></div>`).join('')+btn('ثبّت','lock()');
- else h+=(d.done?'':`<p>${has>0?'انحفظ توزيعك ✔️':'خلصت فلوسك، تفرّج'}</p>`)+d.o.map((o,j)=>`<div class="box" style="${d.done&&o===d.a?'border-color:#5fe08a;background:#1f5c38':''}">${esc(o)}${mine?`: ${fmt(mine.v[j])}`:''}</div>`).join('');
+ else h+=(d.done?'':`<p>${has>0?'انحفظ توزيعك ✔️':'خلصت فلوسك، تفرّج'}</p>${mine?btn('✏️ عدّل توزيعي','unsend()'):''}`)+d.o.map((o,j)=>`<div class="box" style="${d.done&&o===d.a?'border-color:#5fe08a;background:#1f5c38':''}">${esc(o)}${mine?`: ${fmt(mine.v[j])}`:''}</div>`).join('');
  const last=d.i===d.n-1||ids().every(i=>!bal(i));
  if(d.done&&last){const max=Math.max(...ids().map(bal));h+=`<h1 class="pop">${max?'🏆 فاز '+ids().filter(i=>bal(i)===max).map(nm).join(' و '):'كلكم طفرتوا 😂'}</h1>`}
  if(host())h+=!d.done?btn('اكشف','moneyReveal()'):last?btn('العب من جديد','startMoney()'):btn('السؤال التالي','nextQ()');
@@ -242,7 +257,7 @@ const cards=f=>Object.entries(G).map(([k,[t,e,c]])=>`<div class="wrap"><button c
 function home(){shown={};$('app').innerHTML='<h1>جمعتنا</h1>'+cards('choose')}
 function choose(k){shown={};chosen=k;const n=localStorage.nm||'';$('app').innerHTML=`<h1>${G[k][1]} ${G[k][0]}</h1><div class="box"><input id="n" maxlength="15" placeholder="حط اسمك" value="${esc(n)}">${btn('أنشئ غرفة','join(1)')}<input id="c" inputmode="numeric" placeholder="كود الغرفة">${btn('ادخل الغرفة','join()')}</div>${btn('رجوع','home()')}`;scrollTo(0,0)}
 const O={cash:['رأس المال',[[30000,'30 ألف'],[50000,'50 ألف'],[100000,'100 ألف']]],opts:['عدد الخيارات',[[4,'4'],[6,'6']]],count:['عدد الأسئلة',[[10,'10'],[15,'15']]],team:['نظام اللعب',[[0,'فردي'],[1,'فرق']]],turn:['الإجابة',[[0,'الكل يجاوب'],[1,'بالدور']]],sec:['الوقت',[[0,'بدون'],[30,'30 ثانية'],[60,'60 ثانية'],[90,'90 ثانية'],[180,'3 دقايق']]],win:['الفوز عند',[[10,'10'],[20,'20'],[30,'30'],[50,'50']]]};
-const settings=g=>(g==='money'?['cash','opts','count','sec']:g==='hive'?['win']:['top','sj','auc','look'].includes(g)?['team','turn','sec','win']:['team','sec','win']).map(k=>sel(k,...O[k])).join('');
+const settings=g=>(g==='money'?['cash','opts','count','sec']:g==='hive'?['sec']:['top','sj','auc','look'].includes(g)?['team','turn','sec','win']:['team','sec','win']).map(k=>sel(k,...O[k])).join('');
 const go=g=>g==='money'?startMoney():start(g);
 function lobby(){
  if(!R.sel)return host()?cards('pickGame'):'<h2>المضيف يختار اللعبة</h2>';
@@ -294,22 +309,44 @@ function fresh(k,len){let u=[];try{u=JSON.parse(localStorage['u_'+k]||'[]')}catc
 const hiveQs=()=>H.map(([l,q,a])=>{const x=C.filter(c=>{const w=c[1].replace(/^ال/,'');return w[0]===l||(l==='أ'&&'إآ'.includes(w[0]))}),pool=[[q,a],...x.map(([s,c])=>['عاصمة '+s,c])];return pool[fresh('h'+l,pool.length)]});
 const teamOf=i=>R.p[i]?.tm||ids().indexOf(i)%2+1,right=(v,a)=>find(v,[a],{})===0;
 const chooser=()=>R.p[R.d.who]?.n?R.d.who:ids()[0];
-function openCell(i){const d=R.d;if(chooser()!==me)return toast('⏳ مو دورك');if(d.sel!=null||d.cells[i])return;up({'d/sel':i,'d/end':timer(),'d/last':null})}
-function solve(){
- const v=val('in'),d=R.d,i=d.sel,team=teamOf(me);if(!v||i==null)return;
- if(late())return toast('⏰ خلص الوقت');
- if(!right(v,d.qs[i][1]))return toast('❌ غلط، حاول مرة ثانية');
- db.ref('rooms/'+room+'/d').transaction(x=>{if(!x)return x;if(x.sel!==i)return;x.cells[i]=team;x.who=me;x.sel=null;x.end=0;x.last=R.p[me].n+' جاوب صح';return x}).then(r=>{if(r.committed){add(me,1);toast('✅ صح، اختر حرف')}});
+const HX=(x,y)=>Array.from({length:6},(_,k)=>{const a=Math.PI/180*(60*k-90);return (x+33*Math.cos(a)).toFixed(1)+','+(y+33*Math.sin(a)).toFixed(1)}).join(' ');
+function winSet(c,t){const all=new Set;for(let k=0;k<5;k++){const start=t===1?k:k*5;if(c[start]!==t||all.has(start))continue;const s=[start],seen=new Set(s);let end=false;while(s.length){const i=s.pop(),y=i/5|0,x=i%5;if((t===1?y:x)===4)end=true;const z=y%2?1:-1;for(const[a,b]of[[-1,0],[1,0],[0,-1],[0,1],[z,-1],[z,1]]){const X=x+a,Y=y+b,j=Y*5+X;if(X>=0&&X<5&&Y>=0&&Y<5&&c[j]===t&&!seen.has(j))seen.add(j),s.push(j)}}if(end)seen.forEach(i=>all.add(i))}return all}
+const winner=()=>winSet(R.d.cells,1).size?1:winSet(R.d.cells,2).size?2:0;
+function board(){
+ const d=R.d,c=d.cells,w=winner(),glow=w?winSet(c,w):new Set;
+ const grad=(id,a,b)=>`<radialGradient id="${id}" cx="35%" cy="28%" r="80%"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></radialGradient>`;
+ let h=`<svg class="board" viewBox="-16 -16 382 332" direction="ltr"><defs>${grad('h0','#fffdf4','#e4d5ae')}${grad('h1','#ff7b89','#b3142f')}${grad('h2','#6fb6ff','#1247b0')}${grad('hs','#fff0a8','#f0a514')}</defs><path d="M-16-16H366L175 150z M-16 316H366L175 150z" fill="#d7263d"/><path d="M-16-16V316L175 150z M366-16V316L175 150z" fill="#1d63d8"/>`;
+ for(let i=0;i<25;i++){const x=i%5,y=i/5|0,cx=40+x*60+y%2*30,cy=46+y*52,f=d.sel===i?'hs':'h'+c[i];h+=`<g onclick="openCell(${i})"><polygon points="${HX(cx,cy+4)}" fill="#0007"/><polygon points="${HX(cx,cy)}" fill="url(#${f})" stroke="${glow.has(i)?'#ffe45c':'#2a1f10'}" stroke-width="${glow.has(i)?5:2}"/><text x="${cx}" y="${cy+11}" text-anchor="middle" font-family="Lalezar" font-size="30" fill="${c[i]&&d.sel!==i?'#fff':'#2a1f10'}">${H[i][0]}</text></g>`}
+ return h+'</svg>';
 }
-function skipCell(){const d=R.d,p=ids(),qs=d.qs,i=d.sel,ans=qs[i][1];qs[i]=hiveQs()[i];up({'d/qs':qs,'d/sel':null,'d/end':0,'d/who':p[(p.indexOf(chooser())+1)%p.length],'d/last':'الجواب كان: '+ans})}
+const canSolve=()=>{const s=R.d.stage||0,t=teamOf(chooser());return s===0?chooser()===me:s===1?teamOf(me)!==t:s===2?teamOf(me)===t:true};
+const tname=t=>t===1?'🔴 الأحمر':'🔵 الأزرق';
+function openCell(i){const d=R.d;if(winner())return;if(chooser()!==me)return toast('⏳ مو دورك');if(d.sel!=null||d.cells[i])return;up({'d/sel':i,'d/stage':0,'d/end':timer(),'d/last':null})}
+function move(i,stage,change){db.ref('rooms/'+room+'/d').transaction(x=>{if(!x)return x;if(x.sel!==i||(x.stage||0)!==stage)return;change(x);return x})}
+const nextStage=x=>{x.stage=(x.stage||0)+1;x.end=x.stage<3?timer():0};
+function solve(){
+ const v=val('in'),d=R.d,i=d.sel,s=d.stage||0;if(!v||i==null||!canSolve())return;
+ if(late())return toast('⏰ خلص الوقت');
+ if(!right(v,d.qs[i][1])){if(s<3){toast('❌ غلط، انتقل الدور');move(i,s,nextStage)}else toast('❌ غلط، حاول مرة ثانية');return}
+ const t=teamOf(me);move(i,s,x=>{x.cells[i]=t;x.who=me;x.sel=null;x.end=0;x.last=R.p[me].n+' أخذ الخلية لفريق '+tname(t)});
+}
+function swapQ(){const d=R.d,i=d.sel;up({['d/qs/'+i]:hiveQs()[i],'d/stage':0,'d/end':timer()});toast('🔄 سؤال جديد لنفس الحرف')}
+function skipCell(){const d=R.d,p=ids(),i=d.sel,ans=d.qs[i][1];up({['d/qs/'+i]:hiveQs()[i],'d/sel':null,'d/end':0,'d/who':p[(p.indexOf(chooser())+1)%p.length],'d/last':'الجواب كان: '+ans})}
 function hiveView(){
- const d=R.d,c=d.cells,who=chooser(),dot=t=>t===1?'🔴':'🔵';
- let h='';if(path(c,1))h+='<h2 class="pop">🎉 فاز الأحمر</h2>';if(path(c,2))h+='<h2 class="pop">🎉 فاز الأزرق</h2>';
- h+=`<p>أنت ${dot(teamOf(me))} · ${d.sel==null?(who===me?'<b>دورك، اختر حرف</b>':'يختار الحين: '+nm(who)):'الكل يقدر يجاوب'}</p>`;
- if(d.sel!=null)h+=`<div class="qc"><div class="letter">${H[d.sel][0]}</div><h2>${esc(d.qs[d.sel][0].replace(/؟$/,''))}؟</h2>${d.end?'<div id="t"></div>':''}<input id="in" placeholder="جوابك">${btn('جاوب ✋','solve()')}${who===me||host()?'<button class="mini" onclick="skipCell()">محد عرف، تخطي</button>':''}</div>`;
+ const d=R.d,who=chooser(),w=winner(),s=d.stage||0,t=teamOf(who);
+ let h=`<div class="teams">${[1,2].map(n=>`<div class="tm t${n}"><b>فريق ${tname(n)}</b><small>${n===1?'خطه من فوق لتحت ↕':'خطه من اليمين لليسار ↔'}</small><div>${ids().filter(i=>teamOf(i)===n).map(nm).join('، ')||'ما فيه أحد'}</div></div>`).join('')}</div>${btn('بدّل فريقي',`set('p/${me}/tm',${3-teamOf(me)})`)}`;
+ if(w)h+=`<h1 class="pop">🏆 فاز فريق ${tname(w)}</h1>`;
+ else h+=`<p>${d.sel==null?(who===me?'<b>دورك، اختر حرف</b>':'يختار الحين: '+nm(who)):['يجاوب صاحب الحرف: '+nm(who),'الدور لفريق '+tname(3-t),'رجع الدور لفريق '+tname(t),'السؤال مفتوح للكل 🔥'][s]}</p>`;
+ if(d.sel!=null&&!w)h+=`<div class="qc"><div class="letter">${H[d.sel][0]}</div><h2>${esc(d.qs[d.sel][0].replace(/؟$/,''))}؟</h2>${d.end?'<div id="t"></div>':''}${canSolve()?`<input id="in" placeholder="جوابك">${btn('جاوب ✋','solve()')}`:'<p>استنى دورك</p>'}${host()?'<button class="mini" onclick="swapQ()">🔄 بدّل السؤال</button> ':''}${who===me||host()?'<button class="mini" onclick="skipCell()">تخطي</button>':''}</div>`;
  else if(d.last)h+=`<p>${esc(d.last)}</p>`;
- for(let y=0;y<5;y++)h+=`<div class="g" style="padding-left:${y%2*9}%">${[0,1,2,3,4].map(x=>{const i=y*5+x;return `<button style="background:${d.sel===i?'#ffd45c':['#f5efe2','#e84a5f','#3d7eea'][c[i]]}" onclick="openCell(${i})">${H[i][0]}</button>`}).join('')}</div>`;
- return h+'<p>الأحمر من فوق لتحت، والأزرق من اليسار لليمين</p>';
+ return h+board();
+}
+const num=v=>String(v).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[,٬\s]/g,'');
+function unsend(){if(late())return toast('⏰ خلص الوقت');up({['d/ans/'+me]:null,['d/sent/'+me]:null})}
+function auto(){
+ const d=R?.d;if(!d||!host()||d.done)return;
+ if(d.g==='price'){const n=Object.keys(d.ans||{}).length;if(n&&(late()||ids().every(i=>d.ans[i])))reveal()}
+ if(d.g==='hive'&&d.sel!=null){const s=d.stage||0,t=teamOf(chooser()),empty=s===1&&!ids().some(i=>teamOf(i)!==t);if(s<3&&(late()||empty))move(d.sel,s,nextStage)}
 }
 const V=`كم عدد سور القرآن؟|114,110,112,116,120,99
 وش أقصر سورة بالقرآن؟|الكوثر,الإخلاص,العصر,النصر,الفلق,قريش
