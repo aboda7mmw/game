@@ -32,9 +32,10 @@ button{background:#ffd45c;color:#241a05;box-shadow:0 4px 0 #a87c12}button:active
 const CONFIG={apiKey:"AIzaSyB_m65VLgiHm82q6-4HhPzMJXsXgx0agI4",databaseURL:"https://game-e59fa-default-rtdb.europe-west1.firebasedatabase.app",projectId:"game-e59fa"};
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const norm=s=>String(s).trim().replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/^ال/,'');
-const G={top:['توب 10','🏆','#1d6f68'],sj:['سين جيم','❓','#8a3fb8'],hive:['خلية الحروف','🐝','#3630ad'],fast:['أسرع إجابة','⚡','#6130d0'],auc:['مزاد الكلمات','🔨','#9a5f1e'],about:['جاوب عنه','🪞','#b03060'],look:['دقق','🔍','#216a9e'],fib:['لفقها','🤥','#7a2e2e'],one:['كلمة وحدة','📝','#3f7f4d'],match:['طابق واختلف','🤝','#a34a86'],price:['خمن السعر','💰','#54701f']};
-const D={top:['خمّنوا القائمة وكل جواب صح بنقطة','2'],sj:['سؤال وجواب وصاحب الغرفة يحكم','2'],hive:['كل حرف له سؤال، وصّلوا دربكم أول','2'],fast:['4 خيارات والأسرع ياخذ أكثر','2'],auc:['زاود على خويك، وإذا قال رح عدّد','2'],about:['خمّنوا وش بيجاوب واحد منكم','3'],look:['ركّز 7 ثواني وبعدين جاوب','2'],fib:['ألّف كذبة يصدقونها واكشف كذبهم','3'],one:['لمّحوا بكلمة، والمكرر ينشال','2'],match:['مرة طابق ربعك ومرة خالفهم','2'],price:['اختاروا فئة، وكل ما قربت زادت نقاطك','2']};
+const G={money:['وزع فلوسك','💸','#146b4a'],top:['توب 10','🏆','#1d6f68'],sj:['سين جيم','❓','#8a3fb8'],hive:['خلية الحروف','🐝','#3630ad'],fast:['أسرع إجابة','⚡','#6130d0'],auc:['مزاد الكلمات','🔨','#9a5f1e'],about:['جاوب عنه','🪞','#b03060'],look:['دقق','🔍','#216a9e'],fib:['لفقها','🤥','#7a2e2e'],one:['كلمة وحدة','📝','#3f7f4d'],match:['طابق واختلف','🤝','#a34a86'],price:['خمن السعر','💰','#54701f']};
+const D={money:['وزّع فلوسك على الخيارات، والأغنى يفوز','2'],top:['خمّنوا القائمة وكل جواب صح بنقطة','2'],sj:['سؤال وجواب وصاحب الغرفة يحكم','2'],hive:['كل حرف له سؤال، وصّلوا دربكم أول','2'],fast:['4 خيارات والأسرع ياخذ أكثر','2'],auc:['زاود على خويك، وإذا قال رح عدّد','2'],about:['خمّنوا وش بيجاوب واحد منكم','3'],look:['ركّز 7 ثواني وبعدين جاوب','2'],fib:['ألّف كذبة يصدقونها واكشف كذبهم','3'],one:['لمّحوا بكلمة، والمكرر ينشال','2'],match:['مرة طابق ربعك ومرة خالفهم','2'],price:['اختاروا فئة، وكل ما قربت زادت نقاطك','2']};
 const I={
+money:['كل واحد يبدأ بمبلغ يحدده المضيف. في كل سؤال وزّع فلوسك كلها على خيار أو أكثر. يبقى لك بس اللي على الجواب الصح. اللي ما يثبّت قبل الكشف يخسر فلوسه، وأغنى واحد بالآخر يفوز.','معك 50 ألف: تحط 30 على كانبرا و20 على سيدني. يبقى لك 30 ألف.'],
 top:['فيه قائمة من 10 أشياء مخفية. اكتبوا تخميناتكم، وكل عنصر صح ينكشف باسم صاحبه وله نقطة. تقدرون تلعبونها الكل مع بعض أو بالدور.','أكبر 10 دول مساحة. تكتب «روسيا» وتاخذ نقطة.'],
 sj:['يطلع سؤال، وكل واحد يكتب جوابه. صاحب الغرفة يشوف الأجوبة ويعطي نقطة للي جاوب صح بزر +1.','عاصمة كندا؟ الجواب: أوتاوا.'],
 hive:['فريقين، وصاحب الغرفة يختار حرف ويطلع سؤاله. جاوبوا بصوتكم، وهو يلوّن الخلية للفريق. الأحمر يوصل من فوق لتحت، والأزرق من اليسار لليمين.','حرف التاء: فاكهة من النخيل؟ الجواب: تمر.'],
@@ -92,7 +93,6 @@ const btn=(t,f)=>`<button onclick="${f}">${t}</button>`,val=i=>$(i).value.trim()
 function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(t.h);t.h=setTimeout(()=>t.style.display='none',2500)}
 const add=(i,n)=>db.ref('rooms/'+room+'/p/'+i+'/s').transaction(s=>(s||0)+n);
 const sel=(k,l,o)=>`<label>${l}<select onchange="set('o/${k}',this.value)">${o.map(([v,t])=>`<option value="${v}" ${R.o?.[k]==v?'selected':''}>${t}</option>`).join('')}</select></label>`;
-function home(){$('app').innerHTML=`<h1>جمعتنا</h1><div class="box"><input id="n" maxlength="15" placeholder="حط اسمك" value="${esc(localStorage.nm)==='undefined'?'':esc(localStorage.nm)}">${btn('أنشئ غرفة','join(1)')}<input id="c" inputmode="numeric" placeholder="كود الغرفة">${btn('ادخل الغرفة','join()')}</div>`}
 async function join(make){
  const n=val('n'),c=make?String(10000+Math.random()*90000|0):val('c');
  if(!n)return toast('✋ حط اسمك أول');
@@ -100,7 +100,7 @@ async function join(make){
  const ref=db.ref('rooms/'+c),x=(await ref.get()).val();
  if(!make&&!x)return toast('🚪 ما فيه غرفة بهالكود');
  if(x?.banned?.[me])return toast('🚫 انطردت من هالغرفة');
- if(make)await ref.set({host:me,o:{team:0,turn:0,sec:60,win:20}});
+ if(make)await ref.set({host:me,sel:chosen,o:{team:0,turn:0,sec:60,win:20,cash:50000,opts:4,count:10}});
  room=c;localStorage.nm=n;
  await ref.child('p/'+me).update({n,t:x?.p?.[me]?.t||Date.now(),s:x?.p?.[me]?.s||0});
  ref.on('value',s=>{R=s.val();render()});
@@ -155,6 +155,7 @@ function claim(t){const c=R.d.cells;c[R.d.sel]=t;up({'d/cells':c,'d/sel':null})}
 function path(c,t){const s=[],seen=new Set;for(let k=0;k<5;k++){const i=t===1?k:k*5;if(c[i]===t)s.push(i),seen.add(i)}while(s.length){const i=s.pop(),y=i/5|0,x=i%5;if((t===1?y:x)===4)return true;const z=y%2?1:-1;for(const[a,b]of[[-1,0],[1,0],[0,-1],[0,1],[z,-1],[z,1]]){const X=x+a,Y=y+b,j=Y*5+X;if(X>=0&&X<5&&Y>=0&&Y<5&&c[j]===t&&!seen.has(j))seen.add(j),s.push(j)}}}
 const input=(p,f,num)=>`<input id="in" placeholder="${p}" ${num?'inputmode="numeric"':''}>${btn('أرسل',f)}`;
 function game(){
+ if(R.d.g==='money')return moneyView();
  const d=R.d,a=d.ans||{},p=ids(),cur=p[d.turn%p.length],mine=!+R.o.turn||cur===me;
  let h=`<h2>${G[d.g][1]} ${G[d.g][0]}</h2>${btn('! شرح اللعبة',`info('${d.g}')`)}${d.end&&!d.done?'<div id="t"></div>':''}`;
  if(d.g==='hive'){
@@ -186,33 +187,71 @@ function game(){
  if(host()&&!d.done&&d.g!=='auc')h+=(d.g==='price'?'<input id="pr" inputmode="numeric" placeholder="عدّل السعر الصحيح (اختياري)">':'')+btn(d.g==='fib'&&!d.vote?'ابدأ التصويت':'اكشف','reveal()');
  return h;
 }
-function controls(){
- const d=R.d;
- let h=`<div class="box"><h2>لوحة صاحب الغرفة</h2>`;
- if(d&&d.g!=='hive')h+=`<input id="eq" value="${esc(d.q)}">${['top','sj','fib','look'].includes(d.g)?`<input id="ea" value="${esc(d.a)}" placeholder="الجواب">`:''}${btn('حفظ تعديل السؤال','edit()')}`;
- h+=sel('team','نظام اللعب',[[0,'فردي'],[1,'فرق']])+sel('turn','الإجابة',[[0,'الكل يجاوب'],[1,'بالدور']])+sel('sec','الوقت',[[0,'بدون'],[30,'30 ثانية'],[60,'60 ثانية'],[90,'90 ثانية'],[180,'3 دقايق']])+sel('win','الفوز عند',[[10,'10'],[20,'20'],[30,'30'],[50,'50']]);
- h+=btn('تصفير النقاط',"ids().forEach(i=>set('p/'+i+'/s',0))")+'</div>';
- return h+Object.entries(G).map(([k,[t,e,c]])=>`<div class="wrap"><button class="card" style="background:${c}" onclick="start('${k}')"><b>${t}</b><p>${D[k][0]}</p><div><small>${D[k][1]==='3'?'3 لاعبين وأكثر':'لاعبين وأكثر'}</small><i>${e}</i></div></button><button class="q" aria-label="شرح اللعبة" onclick="info('${k}')">!</button></div>`).join('');
-}
 function scores(){
  const team=i=>R.p[i].tm||1,teams=+R.o.team||R.d?.g==='hive';
  const sum=t=>ids().filter(i=>team(i)===t).reduce((s,i)=>s+(R.p[i].s||0),0);
  const win=teams?[1,2].filter(t=>sum(t)>=R.o.win).map(t=>t===1?'الفريق الأحمر':'الفريق الأزرق'):ids().filter(i=>R.p[i].s>=R.o.win).map(nm);
+ if(R.d?.g==='money'||R.sel==='money')win.length=0;
  let h=win.length?`<h1>🏆 فاز ${win.join(' و ')}</h1>`:'';
  h+='<div class="box">';
  if(teams)h+=`<h2>🔴 ${sum(1)} - ${sum(2)} 🔵</h2>${btn('بدّل فريقي',`set('p/${me}/tm',${3-team(me)})`)}`;
- return h+ids().map(i=>`<div class="row"><span style="flex:1">${teams?['🔴','🔵'][team(i)-1]:''} ${nm(i)}: ${R.p[i].s||0} ${R.d?.sent?.[i]&&!R.d.done?'✅':''}</span>${host()&&i!==me?`<button style="width:52px;background:#e84a5f" aria-label="طرد" onclick="kick('${i}')">✖</button>`:''}${host()?`<button style="width:52px" onclick="add('${i}',1)">+1</button><button style="width:52px" onclick="add('${i}',-1)">−1</button>`:''}</div>`).join('')+'</div>';
+ return h+ids().map(i=>`<div class="row"><span style="flex:1">${teams?['🔴','🔵'][team(i)-1]:''} ${nm(i)}: ${R.d?.g==='money'?fmt(bal(i)):R.p[i].s||0} ${R.d?.sent?.[i]&&!R.d.done?'✅':''}</span>${host()&&i!==me?`<button style="width:52px;background:#e84a5f" aria-label="طرد" onclick="kick('${i}')">✖</button>`:''}${host()?`<button style="width:52px" onclick="add('${i}',1)">+1</button><button style="width:52px" onclick="add('${i}',-1)">−1</button>`:''}</div>`).join('')+'</div>';
 }
 function render(){
  if(!R)return;
  if(!R.p?.[me]?.n){db.ref('rooms/'+room).off();R=null;shown='';home();return toast('🚫 طلعت من الغرفة');}
- const h=`<p>غرفتك <b>${room}</b></p>`+(R.d?game():'<h2>اختاروا لعبة</h2>')+scores()+(host()?controls():'');
+ const h=`<p>غرفتك <b>${room}</b></p>`+(R.d?game():lobby())+scores()+(host()?controls():'');
  if(h===shown)return;
  const keep=[...document.querySelectorAll('input[id]')].map(e=>[e.id,e.value,e.defaultValue]),f=document.activeElement?.id;
  $('app').innerHTML=shown=h;
  keep.forEach(([i,v,was])=>{if($(i)&&v!==was&&$(i).defaultValue===was)$(i).value=v});
  if(f&&$(f))$(f).focus();
+ left();
 }
 setInterval(()=>{if(!R?.d)return;if(R.d.g==='look')render();const t=$('t');if(t)t.textContent=Math.max(0,Math.ceil((R.d.end-now())/1000))},500);
+// الصحيح أول
+const Q=['عاصمة أستراليا؟|كانبرا,سيدني,ملبورن,بيرث,بريزبن,أديلايد','كم عظمة في جسم الإنسان البالغ؟|206,208,201,212,196,300','أكبر صحراء في العالم؟|القطبية الجنوبية,الصحراء الكبرى,صحراء العرب,جوبي,القطبية الشمالية,كالاهاري','أشد كواكب المجموعة الشمسية حرارة؟|الزهرة,عطارد,المريخ,المشتري,زحل,نبتون','أي سورة وردت فيها البسملة مرتين؟|النمل,التوبة,البقرة,هود,النحل,الإسراء','آية الدين في أي سورة؟|البقرة,النساء,المائدة,آل عمران,الأنعام,النور','في أي سنة هجرية كان فتح مكة؟|8,6,7,9,10,5','من فاز بأول كأس عالم؟|الأوروغواي,البرازيل,إيطاليا,الأرجنتين,ألمانيا,إنجلترا','أي دولة فيها أكبر عدد من الأهرامات؟|السودان,مصر,المكسيك,غواتيمالا,العراق,بيرو','أصغر دولة عربية مساحة؟|البحرين,قطر,لبنان,الكويت,جزر القمر,فلسطين','وش العنصر اللي رمزه K؟|البوتاسيوم,الكالسيوم,الكربون,الكريبتون,الكوبالت,الكلور','أسرع طائر وقت الانقضاض؟|الشاهين,العقاب الذهبي,الصقر الحر,السمامة,النسر,الحدأة','أطول سلسلة جبال على اليابسة؟|الأنديز,الهيمالايا,الروكي,الألب,الأورال,أطلس','كم قلب للأخطبوط؟|3,1,2,4,8,5','أي دولة فيها أكثر مناطق زمنية مع أقاليمها؟|فرنسا,روسيا,أمريكا,الصين,كندا,بريطانيا','أكثر غاز في الغلاف الجوي؟|النيتروجين,الأكسجين,ثاني أكسيد الكربون,الأرجون,الهيدروجين,الهيليوم','من الملقب بأمين الأمة؟|أبو عبيدة بن الجراح,أبو بكر الصديق,عثمان بن عفان,الزبير بن العوام,سعد بن أبي وقاص,طلحة بن عبيد الله','أي بحر ما له سواحل؟|سارجاسو,الميت,قزوين,الأحمر,العرب,البلطيق'];
+const mix=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+function question(order,i,n,opts){const[q,l]=Q[order[i]].split('|'),o=l.split(',');return{g:'money',order,i,n,opts,q,a:o[0],o:mix([o[0],...mix(o.slice(1)).slice(0,opts-1)]),end:timer()}}
+function startMoney(){const cash=+R.o.cash||50000,n=+R.o.count||10,v={d:{...question(mix([...Q.keys()]),0,n,+R.o.opts||4),cash}};ids().forEach(i=>v['p/'+i+'/m']=cash);up(v)}
+function nextQ(){const d=R.d;up({d:{...question(d.order,d.i+1,d.n,d.opts),cash:d.cash}})}
+const bal=i=>R.p[i].m??R.d.cash,fmt=n=>(+n).toLocaleString('en');
+const bets=()=>R.d.o.map((_,j)=>+($(`m${R.d.i}_${j}`)?.value)||0);
+function left(){const e=$('left');if(e)e.textContent=fmt(bal(me)-bets().reduce((a,b)=>a+b,0))}
+function all(j){R.d.o.forEach((_,k)=>$(`m${R.d.i}_${k}`).value=k===j?bal(me):'');left()}
+function lock(){const v=bets();if(late())return toast('⏰ خلص الوقت');if(v.some(x=>x<0||x%1)||v.reduce((a,b)=>a+b,0)!==bal(me))return toast('💸 لازم توزع فلوسك كلها بالضبط');up({['d/ans/'+me]:{v},['d/sent/'+me]:1});toast('✅ انحفظ توزيعك')}
+function moneyReveal(){const d=R.d,k=d.o.indexOf(d.a),v={'d/done':1};ids().forEach(i=>v['p/'+i+'/m']=d.ans?.[i]?.v[k]||0);up(v)}
+function moneyView(){
+ const d=R.d,mine=d.ans?.[me],has=bal(me);
+ let h=`<h2>💸 وزع فلوسك ${d.i+1}/${d.n}</h2>${d.end&&!d.done?'<div id="t"></div>':''}<div class="box"><h2>${esc(d.q)}</h2></div>`;
+ if(!d.done&&!mine&&has>0)h+=`<p>معك <b>${fmt(has)}</b>، الباقي <b id="left">${fmt(has)}</b></p>`+d.o.map((o,j)=>`<div class="box"><div class="row"><span style="flex:1">${esc(o)}</span><button style="width:70px" onclick="all(${j})">الكل</button></div><input id="m${d.i}_${j}" inputmode="numeric" placeholder="0" oninput="left()"></div>`).join('')+btn('ثبّت','lock()');
+ else h+=(d.done?'':`<p>${has>0?'انحفظ توزيعك ✔️':'خلصت فلوسك، تفرّج'}</p>`)+d.o.map((o,j)=>`<div class="box" style="${d.done&&o===d.a?'border-color:#5fe08a;background:#1f5c38':''}">${esc(o)}${mine?`: ${fmt(mine.v[j])}`:''}</div>`).join('');
+ const last=d.i===d.n-1||ids().every(i=>!bal(i));
+ if(d.done&&last){const max=Math.max(...ids().map(bal));h+=`<h1 class="pop">${max?'🏆 فاز '+ids().filter(i=>bal(i)===max).map(nm).join(' و '):'كلكم طفرتوا 😂'}</h1>`}
+ if(host())h+=!d.done?btn('اكشف','moneyReveal()'):last?btn('العب من جديد','startMoney()'):btn('السؤال التالي','nextQ()');
+ return h;
+}
+let chosen;
+const cards=f=>Object.entries(G).map(([k,[t,e,c]])=>`<div class="wrap"><button class="card" style="background:${c}" onclick="${f}('${k}')"><b>${t}</b><p>${D[k][0]}</p><div><small>${D[k][1]==='3'?'3 لاعبين وأكثر':'لاعبين وأكثر'}</small><i>${e}</i></div></button><button class="q" aria-label="شرح اللعبة" onclick="info('${k}')">!</button></div>`).join('');
+function home(){shown='';$('app').innerHTML='<h1>جمعتنا</h1>'+cards('choose')}
+function choose(k){chosen=k;const n=localStorage.nm||'';$('app').innerHTML=`<h1>${G[k][1]} ${G[k][0]}</h1><div class="box"><input id="n" maxlength="15" placeholder="حط اسمك" value="${esc(n)}">${btn('أنشئ غرفة','join(1)')}<input id="c" inputmode="numeric" placeholder="كود الغرفة">${btn('ادخل الغرفة','join()')}</div>${btn('رجوع','home()')}`;scrollTo(0,0)}
+const O={cash:['رأس المال',[[30000,'30 ألف'],[50000,'50 ألف'],[100000,'100 ألف']]],opts:['عدد الخيارات',[[4,'4'],[6,'6']]],count:['عدد الأسئلة',[[10,'10'],[15,'15']]],team:['نظام اللعب',[[0,'فردي'],[1,'فرق']]],turn:['الإجابة',[[0,'الكل يجاوب'],[1,'بالدور']]],sec:['الوقت',[[0,'بدون'],[30,'30 ثانية'],[60,'60 ثانية'],[90,'90 ثانية'],[180,'3 دقايق']]],win:['الفوز عند',[[10,'10'],[20,'20'],[30,'30'],[50,'50']]]};
+const settings=g=>(g==='money'?['cash','opts','count','sec']:g==='hive'?['win']:['top','sj','auc','look'].includes(g)?['team','turn','sec','win']:['team','sec','win']).map(k=>sel(k,...O[k])).join('');
+const go=g=>g==='money'?startMoney():start(g);
+function lobby(){
+ if(!R.sel)return host()?cards('pickGame'):'<h2>المضيف يختار اللعبة</h2>';
+ const[t,e]=G[R.sel];
+ return `<h2>${e} ${t}</h2><p>${D[R.sel][0]}</p>`+(host()?`<div class="box">${settings(R.sel)}${btn('ابدأ اللعب',`go('${R.sel}')`)}${btn('غيّر اللعبة','change()')}</div>`:'<p>انتظر المضيف يبدأ</p>');
+}
+const pickGame=k=>up({sel:k});
+const change=()=>up({d:null,sel:null});
+function controls(){
+ const d=R.d;if(!d)return '';
+ let h=`<div class="box"><h2>لوحة صاحب الغرفة</h2>`;
+ if(!['hive','money'].includes(d.g))h+=`<input id="eq" value="${esc(d.q)}">${['top','sj','fib','look'].includes(d.g)?`<input id="ea" value="${esc(d.a)}" placeholder="الجواب">`:''}${btn('حفظ تعديل السؤال','edit()')}`;
+ h+=settings(d.g);
+ if(d.g!=='money')h+=btn(d.g==='top'?'قائمة ثانية':d.g==='price'?'سلعة أو فئة ثانية':'السؤال التالي',`start('${d.g}')`)+btn('تصفير النقاط',"ids().forEach(i=>set('p/'+i+'/s',0))");
+ return h+btn('غيّر اللعبة','change()')+'</div>';
+}
 firebase.initializeApp(CONFIG);db=firebase.database();db.ref('.info/serverTimeOffset').on('value',s=>off=s.val()||0);home();
 </script></body></html>
