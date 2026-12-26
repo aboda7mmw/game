@@ -55,7 +55,7 @@ const I={
 money:['كل واحد يبدأ بمبلغ يحدده المضيف. في كل سؤال وزّع فلوسك كلها على خيار أو أكثر. يبقى لك بس اللي على الجواب الصح. اللي ما يثبّت قبل الكشف يخسر فلوسه، وأغنى واحد بالآخر يفوز.','معك 50 ألف: تحط 30 على كانبرا و20 على سيدني. يبقى لك 30 ألف.'],
 top:['فيه قائمة من 10 أشياء مخفية. اكتبوا تخميناتكم، وكل عنصر صح ينكشف باسم صاحبه وله نقطة. تقدرون تلعبونها الكل مع بعض أو بالدور.','أكبر 10 دول مساحة. تكتب «روسيا» وتاخذ نقطة.'],
 sj:['يطلع سؤال، وكل واحد يكتب جوابه. بعد الكشف تنحسب نقطة لكل جواب صح تلقائياً.','عاصمة كندا؟ الجواب: أوتاوا.'],
-hive:['اللي عليه الدور يختار حرف ويجاوب أول. إذا غلط ينتقل للفريق الثاني، ثم لفريقه، وبعدها يصير مفتوح للكل. بدون نقاط، والفوز بإكمال الخط. الأحمر يوصل من فوق لتحت، والأزرق من اليسار لليمين.','حرف التاء: فاكهة من النخيل؟ الجواب: تمر.'],
+hive:['اللي عليه الدور يختار حرف، وأول إجابة مفتوحة للكل. إذا أحد جاوب غلط ينتقل السؤال للفريق الثاني، وإذا غلطوا يرجع مفتوح للكل. بدون نقاط، والفوز بإكمال الخط. الأحمر يوصل من فوق لتحت، والأزرق من اليسار لليمين.','حرف التاء: فاكهة من النخيل؟ الجواب: تمر.'],
 fast:['سؤال و4 خيارات. بعد الكشف أسرع جواب صح ياخذ 3 نقاط، والثاني 2، والباقين الصح 1.','أكبر كوكب؟ المشتري، زحل، الأرض، نبتون.'],
 auc:['يطلع موضوع، وتزاودون على عدد الأشياء اللي تقدرون تعددونها. إذا واحد قال «رح»، صاحب المزاد يعدّد، وصاحب الغرفة يحكم. كل 10 بنقطة، وأقل فوز نقطة.','عددوا مدن: زاودت 20 وجبتها، لك نقطتين.'],
 about:['السؤال عن واحد منكم. هو يكتب جوابه، والباقين يخمنون وش كتب، واللي يطابقه ياخذ نقطتين. تحتاج 3 لاعبين.','سعد: وش أكلته المفضلة؟'],
@@ -319,15 +319,15 @@ function board(){
  for(let i=0;i<25;i++){const x=i%5,y=i/5|0,cx=40+x*60+y%2*30,cy=46+y*52,f=d.sel===i?'hs':'h'+c[i];h+=`<g onclick="openCell(${i})"><polygon points="${HX(cx,cy+4)}" fill="#0007"/><polygon points="${HX(cx,cy)}" fill="url(#${f})" stroke="${glow.has(i)?'#ffe45c':'#2a1f10'}" stroke-width="${glow.has(i)?5:2}"/><text x="${cx}" y="${cy+11}" text-anchor="middle" font-family="Lalezar" font-size="30" fill="${c[i]&&d.sel!==i?'#fff':'#2a1f10'}">${H[i][0]}</text></g>`}
  return h+'</svg>';
 }
-const canSolve=()=>{const s=R.d.stage||0,t=teamOf(chooser());return s===0?chooser()===me:s===1?teamOf(me)!==t:s===2?teamOf(me)===t:true};
+const canSolve=()=>(R.d.stage||0)!==1||teamOf(me)!==R.d.miss;
 const tname=t=>t===1?'🔴 الأحمر':'🔵 الأزرق';
 function openCell(i){const d=R.d;if(winner())return;if(chooser()!==me)return toast('⏳ مو دورك');if(d.sel!=null||d.cells[i])return;up({'d/sel':i,'d/stage':0,'d/end':timer(),'d/last':null})}
 function move(i,stage,change){db.ref('rooms/'+room+'/d').transaction(x=>{if(!x)return x;if(x.sel!==i||(x.stage||0)!==stage)return;change(x);return x})}
-const nextStage=x=>{x.stage=(x.stage||0)+1;x.end=x.stage<3?timer():0};
+const toOpen=x=>{x.stage=2;x.end=0};
 function solve(){
  const v=val('in'),d=R.d,i=d.sel,s=d.stage||0;if(!v||i==null||!canSolve())return;
  if(late())return toast('⏰ خلص الوقت');
- if(!right(v,d.qs[i][1])){if(s<3){toast('❌ غلط، انتقل الدور');move(i,s,nextStage)}else toast('❌ غلط، حاول مرة ثانية');return}
+ if(!right(v,d.qs[i][1])){const t=teamOf(me);if(s===0){toast('❌ غلط، انتقل للفريق الثاني');move(i,0,x=>{x.stage=1;x.miss=t;x.end=timer()})}else if(s===1){toast('❌ غلط، صار مفتوح للكل');move(i,1,toOpen)}else toast('❌ غلط، حاول مرة ثانية');return}
  const t=teamOf(me);move(i,s,x=>{x.cells[i]=t;x.who=me;x.sel=null;x.end=0;x.last=R.p[me].n+' أخذ الخلية لفريق '+tname(t)});
 }
 function swapQ(){const d=R.d,i=d.sel;up({['d/qs/'+i]:hiveQs()[i],'d/stage':0,'d/end':timer()});toast('🔄 سؤال جديد لنفس الحرف')}
@@ -336,7 +336,7 @@ function hiveView(){
  const d=R.d,who=chooser(),w=winner(),s=d.stage||0,t=teamOf(who);
  let h=`<div class="teams">${[1,2].map(n=>`<div class="tm t${n}"><b>فريق ${tname(n)}</b><small>${n===1?'خطه من فوق لتحت ↕':'خطه من اليمين لليسار ↔'}</small><div>${ids().filter(i=>teamOf(i)===n).map(nm).join('، ')||'ما فيه أحد'}</div></div>`).join('')}</div>${btn('بدّل فريقي',`set('p/${me}/tm',${3-teamOf(me)})`)}`;
  if(w)h+=`<h1 class="pop">🏆 فاز فريق ${tname(w)}</h1>`;
- else h+=`<p>${d.sel==null?(who===me?'<b>دورك، اختر حرف</b>':'يختار الحين: '+nm(who)):['يجاوب صاحب الحرف: '+nm(who),'الدور لفريق '+tname(3-t),'رجع الدور لفريق '+tname(t),'السؤال مفتوح للكل 🔥'][s]}</p>`;
+ else h+=`<p>${d.sel==null?(who===me?'<b>دورك، اختر حرف</b>':'يختار الحين: '+nm(who)):['مفتوح للكل، أسرعوا ⚡','الدور لفريق '+tname(3-(d.miss||1)),'السؤال مفتوح للكل 🔥'][s]}</p>`;
  if(d.sel!=null&&!w)h+=`<div class="qc"><div class="letter">${H[d.sel][0]}</div><h2>${esc(d.qs[d.sel][0].replace(/؟$/,''))}؟</h2>${d.end?'<div id="t"></div>':''}${canSolve()?`<input id="in" placeholder="جوابك">${btn('جاوب ✋','solve()')}`:'<p>استنى دورك</p>'}${host()?'<button class="mini" onclick="swapQ()">🔄 بدّل السؤال</button> ':''}${who===me||host()?'<button class="mini" onclick="skipCell()">تخطي</button>':''}</div>`;
  else if(d.last)h+=`<p>${esc(d.last)}</p>`;
  return h+board();
@@ -346,7 +346,7 @@ function unsend(){if(late())return toast('⏰ خلص الوقت');up({['d/ans/'+
 function auto(){
  const d=R?.d;if(!d||!host()||d.done)return;
  if(d.g==='price'){const n=Object.keys(d.ans||{}).length;if(n&&(late()||ids().every(i=>d.ans[i])))reveal()}
- if(d.g==='hive'&&d.sel!=null){const s=d.stage||0,t=teamOf(chooser()),empty=s===1&&!ids().some(i=>teamOf(i)!==t);if(s<3&&(late()||empty))move(d.sel,s,nextStage)}
+ if(d.g==='hive'&&d.sel!=null){const s=d.stage||0,empty=s===1&&!ids().some(i=>teamOf(i)!==d.miss);if(s<2&&(late()||empty))move(d.sel,s,toOpen)}
 }
 const V=`كم عدد سور القرآن؟|114,110,112,116,120,99
 وش أقصر سورة بالقرآن؟|الكوثر,الإخلاص,العصر,النصر,الفلق,قريش
