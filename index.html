@@ -1,4 +1,4 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>جمعتنا</title>
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>جمعتنا</title>
 <link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@500;800&display=swap" rel="stylesheet">
 <style>
 body{margin:0;background:#15121c;color:#fff7e8;font:500 17px Tajawal,sans-serif;text-align:center}
@@ -42,6 +42,17 @@ input,select{background:#fff;color:#1b1430;border:2px solid #ffffff40}
 .teams{display:flex;gap:8px}.tm{flex:1;border-radius:16px;padding:8px}.tm b,.tm small{display:block}.tm small{font-size:12px}
 .t1{background:linear-gradient(#e63950,#8f1023)}.t2{background:linear-gradient(#2f7be8,#10357f)}
 .board{width:100%;border-radius:24px;box-shadow:0 14px 30px #000a;margin:10px 0;touch-action:manipulation}.board g{cursor:pointer}
+*{-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{background:#120f22;overflow-x:hidden;overscroll-behavior-y:none}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(circle at 20% 0,#4b2a86,transparent 55%),radial-gradient(circle at 90% 40%,#0e6f68,transparent 50%),#120f22}
+main{padding:calc(10px + env(safe-area-inset-top)) 14px calc(40px + env(safe-area-inset-bottom))}
+button,input,select{min-height:50px;touch-action:manipulation;-webkit-appearance:none}
+.mini,.wrap .q{min-height:36px}
+#toast{top:calc(10px + env(safe-area-inset-top))}
+#t{position:sticky;top:env(safe-area-inset-top);z-index:3;background:#000a;border-radius:30px;width:90px;margin:6px auto}
+.qc h2{font-size:25px;overflow-wrap:anywhere}
+.cd small{display:block;font-size:20px}.cd b{display:block;font:90px Lalezar;color:#ffd45c}
 </style></head><body><div id="toast"></div><div id="info"></div><main id="app">جاري التحميل</main>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -104,7 +115,7 @@ match:['طابق: أكلة بالعيد','اختلف: اسم فاكهة','طاب
 price:['كيلو هيل','جزمة رياضية ماركة','آيفون جديد','كبسة دجاج لشخص','تذكرة سينما']};
 const H="أ:حيوان ملك الغابة=أسد|ب:نشوف فيه السمك والموج=بحر|ت:فاكهة من النخيل=تمر|ث:حيوان مكار=ثعلب|ج:سفينة الصحراء=جمل|ح:طائر يرمز للسلام=حمامة|خ:ثمرة خضراء تدخل السلطة=خيار|د:طبيب بالعامية=دكتور|ذ:معدن أصفر ثمين=ذهب|ر:عاصمة السعودية=الرياض|ز:حيوان رقبته طويلة=زرافة|س:يعيش في البحر ويؤكل=سمك|ش:تشرق كل صباح=الشمس|ص:طائر يصيد به العرب=صقر|ض:حيوان ينقنق=ضفدع|ط:تسافر بها في الجو=طيارة|ظ:عكس النور=ظلام|ع:ينتجه النحل=عسل|غ:طائر أسود=غراب|ف:أكبر حيوان بري=فيل|ق:ينير السماء ليلا=القمر|ك:لعبة أقدام مشهورة=كرة القدم|ل:نشربه أبيض=لبن|م:ينزل من السحاب=مطر|ن:حشرة تعطي العسل=نحلة".split('|').map(x=>x.split(/[:=]/));
 let db,room,R,off=0,shown={},me=localStorage.id||(localStorage.id=Math.random().toString(36).slice(2,9));
-const set=(p,v)=>db.ref('rooms/'+room+'/'+p).set(v),up=v=>db.ref('rooms/'+room).update(v);
+const set=(p,v)=>db.ref('rooms/'+room+'/'+p).set(v),up=v=>{if(v.d?.g){v.d.at=now()+2500;if(v.d.end)v.d.end+=2500;if(v.d.hide)v.d.hide+=2500}return db.ref('rooms/'+room).update(v)};
 const ids=()=>Object.keys(R.p||{}).filter(i=>R.p[i].n).sort((a,b)=>R.p[a].t-R.p[b].t),nm=i=>esc(R.p[i]?.n),host=()=>R.host===me,now=()=>Date.now()+off;
 const btn=(t,f)=>`<button onclick="${f}">${t}</button>`,val=i=>$(i).value.trim();
 function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(t.h);t.h=setTimeout(()=>t.style.display='none',2500)}
@@ -129,7 +140,7 @@ function start(g,cat){
  const p=ids();
  if((g==='fib'||g==='about')&&p.length<3)return toast('👥 هاللعبة تحتاج 3 لاعبين');
  if(p.length<2)return toast('👥 تحتاج لاعبين على الأقل');
- const key=g==='price'?g+'_'+Object.keys(P).indexOf(cat):g,n=g==='top'?cat:g==='look'?0:fresh(key,(g==='price'?P[cat].split(','):g==='hive'?[0]:B[g]).length),list=g==='price'?P[cat].split(',').map(t=>t.replace('=','|')):B[g],x=g==='look'?lookQ():list?list[n%list.length].split('|'):[''];
+ const key=g==='price'?g+'_'+Object.keys(P).indexOf(cat):g,n=g==='top'?cat:g==='look'?0:['sj','fast','fib'].includes(g)?freshQ(B[g]):fresh(key,(g==='price'?P[cat].split(','):g==='hive'?[0]:B[g]).length),list=g==='price'?P[cat].split(',').map(t=>t.replace('=','|')):B[g],x=g==='look'?lookQ():list?list[n%list.length].split('|'):[''];
  const d={g,q:x[0],a:x[1]||'',end:timer(),turn:n%p.length};
  if(g==='look'){d.show=x[0];d.q=x[1];d.a=x[2];d.hide=now()+7000;d.end=d.hide+(R.o.sec||60)*1000}
  if(g==='fast')d.opts=x[1].split(',').sort(()=>Math.random()-.5),d.a=x[1].split(',')[0];
@@ -176,6 +187,7 @@ function claim(t){const c=R.d.cells;c[R.d.sel]=t;up({'d/cells':c,'d/sel':null})}
 function path(c,t){const s=[],seen=new Set;for(let k=0;k<5;k++){const i=t===1?k:k*5;if(c[i]===t)s.push(i),seen.add(i)}while(s.length){const i=s.pop(),y=i/5|0,x=i%5;if((t===1?y:x)===4)return true;const z=y%2?1:-1;for(const[a,b]of[[-1,0],[1,0],[0,-1],[0,1],[z,-1],[z,1]]){const X=x+a,Y=y+b,j=Y*5+X;if(X>=0&&X<5&&Y>=0&&Y<5&&c[j]===t&&!seen.has(j))seen.add(j),s.push(j)}}}
 const input=(p,f,num)=>`<input id="in" placeholder="${p}" ${num?'inputmode="numeric"':''}>${btn('أرسل',f)}`;
 function game(){
+ if(R.d.g!=='hive'&&now()<R.d.at)return count();
  if(R.d.g==='money')return moneyView();
  const d=R.d,a=d.ans||{},p=ids(),cur=p[d.turn%p.length],mine=!+R.o.turn||cur===me;
  let h=`<h2>${G[d.g][1]} ${G[d.g][0]}</h2>${btn('! شرح اللعبة',`info('${d.g}')`)}${d.end&&!d.done?'<div id="t"></div>':''}`;
@@ -227,14 +239,14 @@ function render(){
   keep.forEach(([i,v,was])=>{if($(i)&&v!==was&&$(i).defaultValue===was)$(i).value=v});
  }
  if(f&&$(f)&&document.activeElement?.id!==f)$(f).focus({preventScroll:true});
- scrollTo(0,y);left();auto();
+ const key=R.d?[R.d.g,R.d.at,R.d.sel].join():R.sel||'';scrollTo(0,key!==lastKey?0:y);lastKey=key;left();auto();
 }
-setInterval(()=>{if(!R?.d)return;auto();if(R.d.g==='look')render();const t=$('t');if(t)t.textContent=Math.max(0,Math.ceil((R.d.end-now())/1000))},500);
+setInterval(()=>{if(!R?.d)return;auto();if(R.d.g==='look'||now()<R.d.at+800)render();const t=$('t');if(t)t.textContent=Math.max(0,Math.ceil((R.d.end-now())/1000))},200);
 // الصحيح أول
 const Q=['عاصمة أستراليا؟|كانبرا,سيدني,ملبورن,بيرث,بريزبن,أديلايد','كم عظمة في جسم الإنسان البالغ؟|206,208,201,212,196,300','أكبر صحراء في العالم؟|القطبية الجنوبية,الصحراء الكبرى,صحراء العرب,جوبي,القطبية الشمالية,كالاهاري','أشد كواكب المجموعة الشمسية حرارة؟|الزهرة,عطارد,المريخ,المشتري,زحل,نبتون','أي سورة وردت فيها البسملة مرتين؟|النمل,التوبة,البقرة,هود,النحل,الإسراء','آية الدين في أي سورة؟|البقرة,النساء,المائدة,آل عمران,الأنعام,النور','في أي سنة هجرية كان فتح مكة؟|8,6,7,9,10,5','من فاز بأول كأس عالم؟|الأوروغواي,البرازيل,إيطاليا,الأرجنتين,ألمانيا,إنجلترا','أي دولة فيها أكبر عدد من الأهرامات؟|السودان,مصر,المكسيك,غواتيمالا,العراق,بيرو','أصغر دولة عربية مساحة؟|البحرين,قطر,لبنان,الكويت,جزر القمر,فلسطين','وش العنصر اللي رمزه K؟|البوتاسيوم,الكالسيوم,الكربون,الكريبتون,الكوبالت,الكلور','أسرع طائر وقت الانقضاض؟|الشاهين,العقاب الذهبي,الصقر الحر,السمامة,النسر,الحدأة','أطول سلسلة جبال على اليابسة؟|الأنديز,الهيمالايا,الروكي,الألب,الأورال,أطلس','كم قلب للأخطبوط؟|3,1,2,4,8,5','أي دولة فيها أكثر مناطق زمنية مع أقاليمها؟|فرنسا,روسيا,أمريكا,الصين,كندا,بريطانيا','أكثر غاز في الغلاف الجوي؟|النيتروجين,الأكسجين,ثاني أكسيد الكربون,الأرجون,الهيدروجين,الهيليوم','من الملقب بأمين الأمة؟|أبو عبيدة بن الجراح,أبو بكر الصديق,عثمان بن عفان,الزبير بن العوام,سعد بن أبي وقاص,طلحة بن عبيد الله','أي بحر ما له سواحل؟|سارجاسو,الميت,قزوين,الأحمر,العرب,البلطيق'];
 const mix=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
 function question(order,i,n,opts){const[q,l]=Q[order[i]].split('|'),o=l.split(',');return{g:'money',order,i,n,opts,q,a:o[0],o:mix([o[0],...mix(o.slice(1)).slice(0,opts-1)]),end:timer()}}
-function startMoney(){const cash=+R.o.cash||50000,n=+R.o.count||10,v={d:{...question(Array.from({length:n},()=>fresh('money',Q.length)),0,n,+R.o.opts||4),cash}};ids().forEach(i=>v['p/'+i+'/m']=cash);up(v)}
+function startMoney(){const cash=+R.o.cash||50000,n=+R.o.count||10,v={d:{...question(Array.from({length:n},()=>freshQ(Q)),0,n,+R.o.opts||4),cash}};ids().forEach(i=>v['p/'+i+'/m']=cash);up(v)}
 function nextQ(){const d=R.d;up({d:{...question(d.order,d.i+1,d.n,d.opts),cash:d.cash}})}
 const bal=i=>R.p[i].m??R.d.cash,fmt=n=>(+n).toLocaleString('en');
 const bets=()=>R.d.o.map((_,j)=>+num($(`m${R.d.i}_${j}`)?.value||0)||0);
@@ -296,7 +308,18 @@ const C='السعودية:الرياض,الإمارات:أبوظبي,قطر:ال
 const rnd=a=>a[Math.random()*a.length|0];
 const E2=(q,a,pool)=>q+'|'+[a,...mix(pool.filter(x=>x!==a)).slice(0,5)].join(',');
 const caps=C.map(x=>x[1]),states=C.map(x=>x[0]);
-C.forEach(([s,c])=>{B.fast.push(E2('وش عاصمة '+s+'؟',c,caps));B.sj.push('عاصمة '+s+'؟|'+c);if(s!==c){Q.push(E2(c+' عاصمة أي دولة؟',s,states));B.fib.push('عاصمة '+s+' هي|'+c)}});
+const pairs=s=>s.split(',').map(x=>x.split(':'));
+const SUR='الفاتحة,البقرة,آل عمران,النساء,المائدة,الأنعام,الأعراف,الأنفال,التوبة,يونس,هود,يوسف,الرعد,إبراهيم,الحجر,النحل,الإسراء,الكهف,مريم,طه,الأنبياء,الحج,المؤمنون,النور,الفرقان,الشعراء,النمل,القصص,العنكبوت,الروم,لقمان,السجدة,الأحزاب,سبأ,فاطر,يس,الصافات,ص,الزمر,غافر,فصلت,الشورى,الزخرف,الدخان,الجاثية,الأحقاف,محمد,الفتح,الحجرات,ق'.split(',');
+const GEN=[
+[SUR.slice(0,-1).map((s,i)=>[s,SUR[i+1]]),x=>'وش السورة اللي بعد سورة '+x+'؟'],
+[pairs('ريال مدريد:إسبانيا,فالنسيا:إسبانيا,إشبيلية:إسبانيا,فياريال:إسبانيا,ليفربول:إنجلترا,أرسنال:إنجلترا,تشيلسي:إنجلترا,إيفرتون:إنجلترا,أستون فيلا:إنجلترا,يوفنتوس:إيطاليا,ميلان:إيطاليا,نابولي:إيطاليا,روما:إيطاليا,لاتسيو:إيطاليا,أتالانتا:إيطاليا,بايرن ميونخ:ألمانيا,دورتموند:ألمانيا,ليفركوزن:ألمانيا,شالكه:ألمانيا,مارسيليا:فرنسا,ليون:فرنسا,ليل:فرنسا,أياكس:هولندا,آيندهوفن:هولندا,فينورد:هولندا,بورتو:البرتغال,بنفيكا:البرتغال,سبورتينغ:البرتغال,غلطة سراي:تركيا,فنربخشة:تركيا,بشكتاش:تركيا,سيلتيك:اسكتلندا,رينجرز:اسكتلندا,فلامنغو:البرازيل,سانتوس:البرازيل,بالميراس:البرازيل,بوكا جونيورز:الأرجنتين,ريفر بليت:الأرجنتين,الزمالك:مصر'),x=>'نادي '+x+' من أي دولة؟'],
+[pairs('الطائف:مكة المكرمة,رابغ:مكة المكرمة,القنفذة:مكة المكرمة,ينبع:المدينة المنورة,العلا:المدينة المنورة,عنيزة:القصيم,الرس:القصيم,البكيرية:القصيم,الأحساء:الشرقية,الجبيل:الشرقية,حفر الباطن:الشرقية,خميس مشيط:عسير,بيشة:عسير,محايل:عسير,القريات:الجوف,دومة الجندل:الجوف,عرعر:الحدود الشمالية,رفحاء:الحدود الشمالية,شرورة:نجران,صبيا:جازان,أبو عريش:جازان,تيماء:تبوك,أملج:تبوك,ضباء:تبوك,الخرج:الرياض,المجمعة:الرياض,الدوادمي:الرياض,الزلفي:الرياض,بلجرشي:الباحة,بقعاء:حائل'),x=>'مدينة '+x+' تتبع أي منطقة؟'],
+[pairs('GTA V:روكستار,فورتنايت:إيبك قيمز,ماينكرافت:موجانغ,فالورانت:رايوت,أوفرواتش:بليزارد,Diablo:بليزارد,Elden Ring:FromSoftware,The Witcher 3:CD Projekt,Far Cry:يوبيسوفت,Watch Dogs:يوبيسوفت,Resident Evil:كابكوم,Street Fighter:كابكوم,Final Fantasy:سكوير إنكس,Zelda:نينتندو,Splatoon:نينتندو,Uncharted:نوتي دوغ,The Last of Us:نوتي دوغ,Skyrim:بيثيسدا,Tekken:بانداي نامكو,Metal Gear:كونامي,Counter-Strike:فالف,Dota 2:فالف,Sonic:سيجا,Apex Legends:ريسباون,Forza Horizon:Playground Games,Ghost of Tsushima:Sucker Punch,God of War:Santa Monica Studio'),x=>'من مطور لعبة '+x+'؟'],
+[pairs('الهيدروجين:H,الهيليوم:He,الليثيوم:Li,الكربون:C,النيتروجين:N,الأكسجين:O,الفلور:F,النيون:Ne,الصوديوم:Na,المغنيسيوم:Mg,الألمنيوم:Al,السيليكون:Si,الفسفور:P,الكبريت:S,الكلور:Cl,البوتاسيوم:K,الكالسيوم:Ca,الحديد:Fe,النحاس:Cu,الزنك:Zn,الفضة:Ag,القصدير:Sn,اليود:I,البلاتين:Pt,الذهب:Au,الزئبق:Hg,الرصاص:Pb,اليورانيوم:U,النيكل:Ni,التيتانيوم:Ti'),x=>'وش الرمز الكيميائي لعنصر '+x+'؟'],
+[pairs('الكويت:دينار,اليابان:ين,الصين:يوان,الهند:روبية,تركيا:ليرة,روسيا:روبل,سويسرا:فرنك,بريطانيا:جنيه إسترليني,كوريا الجنوبية:وون,تايلاند:بات,ماليزيا:رينغيت,المكسيك:بيزو,المغرب:درهم,السويد:كرونة,بولندا:زلوتي,جنوب أفريقيا:راند,فيتنام:دونغ,أمريكا:دولار,ألمانيا:يورو,أوكرانيا:هريفنا,قطر:ريال,البرازيل:ريال برازيلي,المجر:فورنت,إثيوبيا:بير,بنغلاديش:تاكا'),x=>'وش عملة '+x+'؟']];
+const ALL=[];
+GEN.forEach(([list,q])=>{const pool=[...new Set(list.map(x=>x[1]))];list.forEach(([x,a])=>{const t=q(x);ALL.push([t,a]);const full=E2(t,a,pool);B.fast.push(full);B.sj.push(t+'|'+a);Q.push(full);B.fib.push(t+'|'+a)})});
+C.filter(c=>['أستراليا','كندا','البرازيل','تركيا','سويسرا','المغرب','نيوزيلندا','كازاخستان','ميانمار','نيجيريا','ساحل العاج','تنزانيا'].includes(c[0])).forEach(([s,c])=>{const t='وش عاصمة '+s+'؟',full=E2(t,c,caps);ALL.push([t,c]);B.fast.push(full);B.sj.push(t+'|'+c);Q.push(full)});
 const W='كبسة,قهوة,مطار,جمل,مكيف,كشتة,حلاق,بخور,خيمة,حطب,دلة,تمر,صقر,صحراء,مطر,برق,غيمة,شمس,قمر,نجمة,بحر,شاطئ,سمكة,قارب,جبل,وادي,نهر,شجرة,ورد,نخلة,أسد,نمر,فيل,زرافة,قرد,ثعلب,ذيب,أرنب,حصان,خروف,دجاجة,حمامة,عقرب,نملة,نحلة,عسل,حليب,خبز,جبن,بيض,رز,لحم,ملح,سكر,ليمون,بصل,ثوم,طماط,بطيخ,موز,تفاح,برتقال,عنب,رمان,شاي,عصير,آيسكريم,شوكولاتة,كيكة,كنافة,برجر,بيتزا,شاورما,فلافل,سيارة,طيارة,قطار,سفينة,دراجة,إشارة,كفر,بنزين,مفتاح,باب,شباك,سرير,مخدة,بطانية,كنب,طاولة,كرسي,مرآة,ساعة,نظارة,خاتم,عطر,مشط,صابون,منشفة,جوال,شاحن,سماعة,تلفزيون,ريموت,كاميرا,حاسبة,لابتوب,قلم,دفتر,كتاب,شنطة,مسطرة,مدرسة,معلم,اختبار,إجازة,دكتور,مستشفى,صيدلية,إبرة,شرطي,إطفائي,طيار,طباخ,مزارع,صياد,نجار,خياط,ملعب,كورة,هدف,حكم,مسبح,حديقة,سينما,مطعم,سوق,بنك,مسجد,فندق,عرس,عيد,هدية,بالونة,شمعة,حلم,ظل,صدى,ثلج,نار,دخان,رمل,ذهب,ألماس,تاج,سيف,كنز'.split(',');
 B.one=W;
 const T1='أكلة,فاكهة,خضار,مشروب,حيوان,طير,دولة,مدينة,لون,سيارة,رياضة,لاعب,نادي,تطبيق,لعبة فيديو,مطعم,حلا,شوكولاتة,جهاز,مهنة,شي بالمطبخ,شي بالمجلس,شي بالسيارة,شي بالمدرسة,شي بالبر,شي بالبحر,شي بالمطار,شي بالعرس,شي بالعيد,شي بارد,شي حار,شي أبيض,شي أحمر,شي دائري,شي ريحته حلوة,شي يخوف,شي يضحك,شي يضيع دايم,شي غالي,شي تستلفه,اسم ولد,اسم بنت,حي بالرياض,أكلة برمضان,عطر,ماركة جوالات,ماركة ملابس,هدية,هواية,عذر للتأخير,شي ينحط بالشنطة,صوت مزعج,شي لزج,شي ينفتح,حشرة,زاحف,كوكب,عملة,آلة,مادة دراسية,خضار بالسلطة,نكهة آيسكريم,شي بالبقالة,شي بالمستشفى,شي بالفندق,شي بالملعب,ماركة ساعات,برنامج تلفزيوني,كرتون قديم,لعبة شعبية,شي تسويه الصبح,شي تسويه قبل النوم,شي يعصب,شي ينسرق,شي يتشحن,شي من خشب'.split(',');
@@ -305,8 +328,10 @@ const AT='الأكل,المشروبات,الألوان,السيارات,الأن
 B.about=AT.flatMap(x=>['وش المفضل عنده','وش أكثر شي ما يطيقه','وش كان يحب وهو صغير','وش يمدحه دايم','وش جرّبه وندم','لو بيهديك شي، وش يختار','وش ما يستغني عنه','وش نفسه يجرّبه'].map(q=>'في '+x+': '+q+'؟'));
 B.auc=['مدن','دول','حيوانات','أكلات','أسماء أولاد','أسماء بنات','ماركات','أشياء بالبيت','مهن','فواكه وخضار'].flatMap(c=>[...'أبتجحخدرزسشصطعفقكلمن'].map(l=>`عددوا ${c} تبدأ بحرف ${l}`)).concat(['مدن','حيوانات','أكلات','ماركات سيارات','دول','لاعبين','أندية','تطبيقات'].map(c=>'عددوا '+c));
 function lookQ(){const icons=mix(['🍎','🚗','🌙','🐪','⚽','🔑','🐟','🌴','☕','📱','🎈','🐝']).slice(0,4),seq=mix(icons.flatMap((e,i)=>Array(i+1).fill(e))),t=rnd(icons);return[seq.join(''),`كم مرة ظهر ${t}؟`,String(seq.filter(x=>x===t).length)]}
-function fresh(k,len){let u=[];try{u=JSON.parse(localStorage['u_'+k]||'[]')}catch(e){}let free=[...Array(len).keys()].filter(i=>!u.includes(i));if(!free.length){u=[];free=[...Array(len).keys()]}const p=PREF[k],v=p?free.filter(i=>i>=p[0]&&i<p[1]):[];const i=rnd(v.length&&Math.random()<.85?v:free);localStorage['u_'+k]=JSON.stringify([...u,i]);return i}
-const hiveQs=()=>H.map(([l,q,a])=>{const x=C.filter(c=>{const w=c[1].replace(/^ال/,'');return w[0]===l||(l==='أ'&&'إآ'.includes(w[0]))}),pool=[[q,a],...x.map(([s,c])=>['عاصمة '+s,c])];return pool[fresh('h'+l,pool.length)]});
+function fresh(k,len){let u=[];try{u=JSON.parse(localStorage['u_'+k]||'[]')}catch(e){}let free=[...Array(len).keys()].filter(i=>!u.includes(i));if(!free.length){u=[];free=[...Array(len).keys()]}const i=rnd(free);localStorage['u_'+k]=JSON.stringify([...u,i]);return i}
+function freshQ(list){let seen=[];try{seen=JSON.parse(localStorage.seen||'[]')}catch(e){}let set_=new Set(seen);const txt=i=>list[i].split('|')[0],all=[...list.keys()];let free=all.filter(i=>!set_.has(txt(i)));if(!free.length){all.forEach(i=>set_.delete(txt(i)));free=all}const i=rnd(free);set_.add(txt(i));localStorage.seen=JSON.stringify([...set_]);return i}
+function hiveOne(n){const[l,q,a]=H[n],pool=[[q,a],...ALL.filter(([,x])=>{const w=x.replace(/^ال/,'');return w[0]===l||(l==='أ'&&'إآ'.includes(w[0]))})];return pool[freshQ(pool.map(p=>p[0]))]}
+const hiveQs=()=>H.map((_,i)=>hiveOne(i));
 const teamOf=i=>R.p[i]?.tm||ids().indexOf(i)%2+1,right=(v,a)=>find(v,[a],{})===0;
 const chooser=()=>R.p[R.d.who]?.n?R.d.who:ids()[0];
 const HX=(x,y)=>Array.from({length:6},(_,k)=>{const a=Math.PI/180*(60*k-90);return (x+33*Math.cos(a)).toFixed(1)+','+(y+33*Math.sin(a)).toFixed(1)}).join(' ');
@@ -321,7 +346,7 @@ function board(){
 }
 const canSolve=()=>(R.d.stage||0)!==1||teamOf(me)!==R.d.miss;
 const tname=t=>t===1?'🔴 الأحمر':'🔵 الأزرق';
-function openCell(i){const d=R.d;if(winner())return;if(chooser()!==me)return toast('⏳ مو دورك');if(d.sel!=null||d.cells[i])return;up({'d/sel':i,'d/stage':0,'d/end':timer(),'d/last':null})}
+function openCell(i){const d=R.d;if(winner())return;if(chooser()!==me)return toast('⏳ مو دورك');if(d.sel!=null||d.cells[i])return;up({'d/sel':i,'d/stage':0,'d/at':now()+2500,'d/end':timer()&&timer()+2500,'d/last':null})}
 function move(i,stage,change){db.ref('rooms/'+room+'/d').transaction(x=>{if(!x)return x;if(x.sel!==i||(x.stage||0)!==stage)return;change(x);return x})}
 const toOpen=x=>{x.stage=2;x.end=0};
 function solve(){
@@ -330,14 +355,15 @@ function solve(){
  if(!right(v,d.qs[i][1])){const t=teamOf(me);if(s===0){toast('❌ غلط، انتقل للفريق الثاني');move(i,0,x=>{x.stage=1;x.miss=t;x.end=timer()})}else if(s===1){toast('❌ غلط، صار مفتوح للكل');move(i,1,toOpen)}else toast('❌ غلط، حاول مرة ثانية');return}
  const t=teamOf(me);move(i,s,x=>{x.cells[i]=t;x.who=me;x.sel=null;x.end=0;x.last=R.p[me].n+' أخذ الخلية لفريق '+tname(t)});
 }
-function swapQ(){const d=R.d,i=d.sel;up({['d/qs/'+i]:hiveQs()[i],'d/stage':0,'d/end':timer()});toast('🔄 سؤال جديد لنفس الحرف')}
-function skipCell(){const d=R.d,p=ids(),i=d.sel,ans=d.qs[i][1];up({['d/qs/'+i]:hiveQs()[i],'d/sel':null,'d/end':0,'d/who':p[(p.indexOf(chooser())+1)%p.length],'d/last':'الجواب كان: '+ans})}
+function swapQ(){const d=R.d,i=d.sel;up({['d/qs/'+i]:hiveOne(i),'d/stage':0,'d/at':now()+2500,'d/end':timer()&&timer()+2500});toast('🔄 سؤال جديد لنفس الحرف')}
+function skipCell(){const d=R.d,p=ids(),i=d.sel,ans=d.qs[i][1];up({['d/qs/'+i]:hiveOne(i),'d/sel':null,'d/end':0,'d/who':p[(p.indexOf(chooser())+1)%p.length],'d/last':'الجواب كان: '+ans})}
 function hiveView(){
  const d=R.d,who=chooser(),w=winner(),s=d.stage||0,t=teamOf(who);
  let h=`<div class="teams">${[1,2].map(n=>`<div class="tm t${n}"><b>فريق ${tname(n)}</b><small>${n===1?'خطه من فوق لتحت ↕':'خطه من اليمين لليسار ↔'}</small><div>${ids().filter(i=>teamOf(i)===n).map(nm).join('، ')||'ما فيه أحد'}</div></div>`).join('')}</div>${btn('بدّل فريقي',`set('p/${me}/tm',${3-teamOf(me)})`)}`;
  if(w)h+=`<h1 class="pop">🏆 فاز فريق ${tname(w)}</h1>`;
  else h+=`<p>${d.sel==null?(who===me?'<b>دورك، اختر حرف</b>':'يختار الحين: '+nm(who)):['مفتوح للكل، أسرعوا ⚡','الدور لفريق '+tname(3-(d.miss||1)),'السؤال مفتوح للكل 🔥'][s]}</p>`;
- if(d.sel!=null&&!w)h+=`<div class="qc"><div class="letter">${H[d.sel][0]}</div><h2>${esc(d.qs[d.sel][0].replace(/؟$/,''))}؟</h2>${d.end?'<div id="t"></div>':''}${canSolve()?`<input id="in" placeholder="جوابك">${btn('جاوب ✋','solve()')}`:'<p>استنى دورك</p>'}${host()?'<button class="mini" onclick="swapQ()">🔄 بدّل السؤال</button> ':''}${who===me||host()?'<button class="mini" onclick="skipCell()">تخطي</button>':''}</div>`;
+ if(d.sel!=null&&!w&&now()<d.at)h+=count();
+ else if(d.sel!=null&&!w)h+=`<div class="qc"><div class="letter">${H[d.sel][0]}</div><h2>${esc(d.qs[d.sel][0].replace(/؟$/,''))}؟</h2>${d.end?'<div id="t"></div>':''}${canSolve()?`<input id="in" placeholder="جوابك">${btn('جاوب ✋','solve()')}`:'<p>استنى دورك</p>'}${host()?'<button class="mini" onclick="swapQ()">🔄 بدّل السؤال</button> ':''}${who===me||host()?'<button class="mini" onclick="skipCell()">تخطي</button>':''}</div>`;
  else if(d.last)h+=`<p>${esc(d.last)}</p>`;
  return h+board();
 }
@@ -404,8 +430,9 @@ const V=`كم عدد سور القرآن؟|114,110,112,116,120,99
 خريطة إرانجل في أي لعبة؟|ببجي,فورتنايت,فالورانت,ابيكس,كول أوف ديوتي,أوفرواتش
 من الشركة صاحبة سونيك؟|سيجا,نينتندو,سوني,كابكوم,نامكو,أتاري
 وش الاسم الجديد لسلسلة فيفا من EA؟|EA Sports FC,eFootball,PES,UFL,FIFA Street,Goals`.split('\n');
-const PREF={};
-for(const[k,list]of[['fast',B.fast],['sj',B.sj],['money',Q]]){PREF[k]=[list.length,list.length+V.length];list.push(...(k==='sj'?V.map(x=>x.split(',')[0]):V))}
+for(const[k,list]of[['fast',B.fast],['sj',B.sj],['money',Q]]){list.push(...(k==='sj'?V.map(x=>x.split(',')[0]):V))}
+let lastKey='';
+const count=()=>`<div class="qc cd"><small>استعدوا</small><b>${Math.max(1,Math.ceil((R.d.at-now())/1000))}</b></div>`;
 const link=()=>location.origin+location.pathname+'?room='+room;
 function copy(){navigator.clipboard.writeText(link()).then(()=>toast('🔗 انتسخ الرابط'),()=>prompt('انسخ الرابط',link()))}
 function invite(c){shown={};$('app').innerHTML=`<h1>دعوة للعب</h1><div class="box"><input id="n" maxlength="15" placeholder="حط اسمك" value="${esc(localStorage.nm||'')}"><input id="c" type="hidden" value="${c}">${btn('ادخل الغرفة '+c,'join()')}</div>${btn('الرئيسية','home()')}`;if(localStorage.nm)join()}
